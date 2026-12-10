@@ -250,8 +250,22 @@ tr:last-child td{border-bottom:0}
 .logout-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;border:1px solid var(--line);background:transparent;color:var(--dim);font-weight:700;font-size:13px;padding:10px 12px;border-radius:11px;min-height:42px}
 .logout-btn:hover{background:var(--red-bg);color:var(--red);border-color:rgba(255,107,94,.35)}
 .logout-btn svg{width:17px;height:17px}
-
-/* print receipt */
+/* Change PIN (sidebar, inside the panel — no email step anywhere) */
+  .pin-card{margin-top:12px;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+  .pin-card b{font-size:13.5px;display:block}
+  .pin-card p{margin:4px 0 12px;font-size:12.5px;color:var(--dim);line-height:1.5}
+  .pin-field{margin-bottom:10px}
+  .pin-field label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .pin-field .inp{display:flex;align-items:center;background:var(--inset);border:1px solid var(--line);border-radius:11px;padding:0 4px 0 12px}
+  .pin-field .inp:focus-within{border-color:var(--o1)}
+  .pin-field input{flex:1;min-width:0;background:none;border:0;outline:none;height:44px;color:var(--text);font-size:16px}
+  .pin-field input::placeholder{color:var(--faint)}
+  .pin-save{width:100%;margin-top:2px}
+  .pin-save:disabled{opacity:.55}
+  .pin-msg{min-height:18px;margin:8px 0 0;font-size:12.5px;font-weight:700;line-height:1.45}
+  .pin-msg.ok{color:#7ddb8a}
+  .pin-msg.err{color:#ffb4ab}
+  /* print receipt */
 .print-overlay{position:fixed;inset:0;z-index:80;background:rgba(8,8,10,.78);overflow-y:auto;padding:22px 16px 40px}
 .print-bar{display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
 .receipt{background:#fff;color:#1c1c1f;max-width:560px;margin:0 auto;border-radius:10px;padding:30px 30px 24px;font-size:14px;line-height:1.5}
@@ -403,6 +417,12 @@ input,select,textarea{font-size:16px!important}
     <div class="side-card">
       <b>Live data</b>
       <p id="connNote">Connected to the live database — orders, reservations and chats update from the real store.</p>
+          <div class="pin-card">
+                  <b>Change PIN</b>
+                <p>Change the admin sign-in PIN. The new PIN works on the next sign-in — no email step.</p>
+                <div class="pin-field">
+                        <label for="oldPin">Old PIN</label> <div class="inp"> <input type="password" id="oldPin" autocomplete="current-password" placeholder="Current PIN"/> <button type="button" class="eye-btn" data-eye="oldPin" aria-label="Show old PIN"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> </button> </div> </div> <div class="pin-field"> <label for="newPin">New PIN</label> <div class="inp"> <input type="password" id="newPin" autocomplete="new-password" placeholder="New PIN (at least 4 characters)"/> <button type="button" class="eye-btn" data-eye="newPin" aria-label="Show new PIN"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> </button> </div> </div> <div class="pin-field"> <label for="confirmPin">Confirm PIN</label> <div class="inp"> <input type="password" id="confirmPin" autocomplete="new-password" placeholder="Repeat the new PIN"/> <button type="button" class="eye-btn" data-eye="confirmPin" aria-label="Show confirm PIN"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> </button> </div> </div> <button class="btn pin-save" id="pinSaveBtn" type="button">Save new PIN</button> <p class="pin-msg" id="pinMsg" role="status"></p> </div>
+            
     </div>
     <div class="side-user">
       <div class="avatar">AD</div>
@@ -1510,7 +1530,7 @@ async function trySavedSession(){
       if(r&&r.ok){await openApp();return;}
     }catch(e){
       if(e&&e.status===404){/* old Worker without session endpoints — fall through to PIN fallback */}
-      else{clearSavedAuth();sessionToken=null;}
+      else if(e&&e.status===401){clearSavedAuth();sessionToken=null;} /* Network error (no status): keep the saved token. A failed connection must not wipe a valid Remember-me session — the admin just signs in again and the token is still there. */
     }
   }
   var pin=readSavedPin();
@@ -1573,7 +1593,7 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
   loginUser.focus();
   window.scrollTo(0,0);
 });
-</script>
+/* ---------- Change PIN (inside the panel) ---------- Old PIN / New PIN / Confirm PIN. The Worker stores the new PIN in D1 (settings key "admin_pin"); the ADMIN_PIN env secret stays as a fallback. No PIN is ever stored on this device, no email step anywhere — this form is the whole reset flow. The session stays alive after a successful change. */ (function(){ var oldPin=document.getElementById("oldPin"); var newPin=document.getElementById("newPin"); var confirmPin=document.getElementById("confirmPin"); var saveBtn=document.getElementById("pinSaveBtn"); var msg=document.getElementById("pinMsg"); if(!oldPin||!saveBtn)return; function showMsg(text,ok){ msg.textContent=text; msg.classList.toggle("ok",!!ok); msg.classList.toggle("err",!ok); } document.querySelectorAll("[data-eye]").forEach(function(btn){ btn.addEventListener("click",function(){ var inp=document.getElementById(btn.getAttribute("data-eye")); if(!inp)return; var show=inp.type==="password"; inp.type=show?"text":"password"; btn.setAttribute("aria-label",show?"Hide PIN":"Show PIN"); inp.focus(); }); }); [oldPin,newPin,confirmPin].forEach(function(inp){ inp.addEventListener("input",function(){msg.textContent="";msg.classList.remove("ok","err");}); }); saveBtn.addEventListener("click",async function(){ var cur=oldPin.value, nw=newPin.value, cf=confirmPin.value; if(!cur||!nw||!cf){showMsg("Please fill in all three PIN fields.",false);return;} if(nw.length<4){showMsg("New PIN must be at least 4 characters.",false);return;} if(nw!==cf){showMsg("New PIN and confirm PIN do not match.",false);return;} saveBtn.disabled=true; try{ var data=await apiPost("/api/admin/change-pin",{currentPin:cur,newPin:nw,confirmPin:cf}); if(data&&data.ok){ oldPin.value="";newPin.value="";confirmPin.value=""; showMsg("PIN changed.",true); }else{showMsg("Could not change the PIN.",false);} }catch(e){ showMsg((e&&e.message)||"Could not change the PIN.",false); }finally{saveBtn.disabled=false;} }); })(); </script>
 <div class="toast" id="toast" hidden></div>
 </body>
 </html>
