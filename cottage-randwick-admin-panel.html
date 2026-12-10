@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>Cottage Randwick — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#161618; --panel:#1c1c1f; --card:#202024; --card2:#242428; --inset:#19191c;
+  --line:#2c2c31; --line-soft:#26262b;
+  --text:#f5f2ed; --dim:#a8a29a; --faint:#74706a;
+  --o1:#ff7d18; --o2:#ff3d00; --grad:linear-gradient(135deg,#ff7d18,#ff3d00);
+  --green:#4ade80; --green-bg:rgba(74,222,128,.12);
+  --amber:#ffb020; --amber-bg:rgba(255,176,32,.13);
+  --blue:#5eb1ff; --blue-bg:rgba(94,177,255,.12);
+  --violet:#c084fc; --violet-bg:rgba(192,132,252,.13);
+  --teal:#2dd4bf; --teal-bg:rgba(45,212,191,.12);
+  --red:#ff6b5e; --red-bg:rgba(255,107,94,.12);
+  --r:16px; --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;font-size:14.5px;line-height:1.45;padding-bottom:var(--bottom-pad)}
+button,input{font:inherit;color:inherit} button{cursor:pointer}
+:focus-visible{outline:2px solid var(--o1);outline-offset:2px}
+svg.ic{width:20px;height:20px;flex:none}
+h1,h2,h3{letter-spacing:-.02em}
+
+/* ===== SHELL : sidebar | centre | right rail ===== */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr) 368px;min-height:100vh;align-items:start}
+
+/* SIDEBAR */
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:#131315;border-right:1px solid var(--line-soft);padding:22px 16px 18px;overflow-y:auto}
+.logo{display:flex;gap:12px;align-items:center;padding:2px 8px 20px;border-bottom:1px solid var(--line-soft)}
+.mark{width:44px;height:44px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-family:Fraunces,serif;font-weight:700;font-size:18px;color:#fff;flex:none}
+.logo b{display:block;font-size:15.5px;line-height:1.15}
+.logo span{font-size:12px;color:var(--dim)}
+.nav-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:800;padding:18px 10px 8px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:var(--dim);font-weight:700;font-size:14.5px;padding:12px 12px;border-radius:12px;min-height:48px}
+.nav-btn:hover{background:#1e1e21;color:var(--text)}
+.nav-btn[aria-selected="true"]{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(255,61,0,.28)}
+.nav-btn .cnt{margin-left:auto;font-size:11.5px;font-weight:800;background:#2c2c31;color:var(--dim);padding:2px 8px;border-radius:999px}
+.nav-btn[aria-selected="true"] .cnt{background:rgba(255,255,255,.24);color:#fff}
+.nav-btn .newcnt{background:var(--grad);color:#fff}
+.nav-btn[aria-selected="true"] .newcnt{background:#fff;color:var(--o2)}
+.side-card{margin-top:auto;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+.side-card b{font-size:13.5px;display:block}
+.side-card p{margin:4px 0 0;font-size:12.5px;color:var(--dim);line-height:1.5}
+.side-user{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px 8px 0;border-top:1px solid var(--line-soft)}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3a3a40,#26262b);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;color:#ffb27a;flex:none}
+.side-user b{font-size:13.5px;display:block;line-height:1.2}.side-user span{font-size:12px;color:var(--faint)}
+
+/* CENTRE */
+.centre{padding:24px 26px 40px;min-width:0}
+.toprow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.search svg{width:17px;height:17px;color:var(--faint)}
+.search input{flex:1;background:none;border:0;outline:none;height:46px;min-width:0}
+.search input::placeholder{color:var(--faint)}
+.sample-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,125,24,.5);background:rgba(255,125,24,.1);color:#ffb27a;font-size:12px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.sample-badge i{width:7px;height:7px;border-radius:50%;background:var(--o1);display:block}
+.icon-btn{position:relative;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.badge{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;line-height:21px;text-align:center;border:2px solid var(--bg)}
+.page-head{margin:22px 0 4px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.page-head h2{margin:0;font-family:Fraunces,serif;font-size:32px;font-weight:700}
+.page-head p{margin:0;color:var(--dim);font-size:13.5px;padding-bottom:6px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 20px}
+.stat{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:16px}
+.stat .lab{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;gap:7px;align-items:center}
+.stat .lab svg{width:15px;height:15px;color:var(--o1)}
+.stat .val{font-size:26px;font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums}
+.stat .sub{font-size:12px;color:var(--faint)} .stat .sub b{color:var(--green)}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.sec-head h3{margin:0;font-size:17px;font-weight:800}
+.sec-head span{font-size:12.5px;color:var(--faint);font-weight:700}
+
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat{border:1px solid var(--line-soft);background:var(--card);border-radius:14px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center}
+.cat[aria-pressed="true"]{border-color:transparent;background:linear-gradient(#24201d,#24201d) padding-box,var(--grad) border-box;border:1px solid transparent}
+.cat .thumb{width:44px;height:44px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.cat b{display:block;font-size:14px;line-height:1.2}.cat span{font-size:12px;color:var(--dim)}
+
+/* dishes */
+.dishes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dish{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:14px;display:flex;gap:14px}
+.dish-img{width:72px;height:72px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:20px;font-weight:700}
+.dish b{font-size:14.5px;display:block}.dish p{margin:2px 0 8px;font-size:12.5px;color:var(--dim)}
+.price{font-weight:800;color:#ffb27a}.soldtag{font-size:12px;color:var(--faint);font-weight:700}
+.share{height:5px;background:#2c2c31;border-radius:99px;margin-top:9px;overflow:hidden}.share i{display:block;height:100%;background:var(--grad);border-radius:99px}
+
+/* filters */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--dim);font-weight:700;font-size:13px;padding:9px 15px;border-radius:999px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
+
+/* order cards + history */
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:16px 18px;text-align:left;width:100%}
+button.card{cursor:pointer}
+.card.sel{border-color:rgba(255,125,24,.75);background:linear-gradient(180deg,rgba(255,125,24,.06),transparent 60%),var(--card)}
+.card-top{display:flex;gap:12px;align-items:flex-start}.card-main{flex:1;min-width:0}
+.id-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.oid{font-weight:800;font-size:15.5px}.time{color:var(--faint);font-size:12.5px}
+.cust{margin-top:3px;font-weight:700}.cust .phone{color:var(--dim);font-weight:500;font-size:13px;margin-left:8px}
+.items{margin-top:7px;color:var(--dim);font-size:13.5px}.items .q{color:var(--text);font-weight:800}
+.total{font-size:17px;font-weight:800;white-space:nowrap}
+.card-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.new,.pill.pending{color:var(--amber);background:var(--amber-bg)}
+.pill.confirmed{color:var(--blue);background:var(--blue-bg)}
+.pill.preparing{color:var(--violet);background:var(--violet-bg)}
+.pill.ready{color:var(--teal);background:var(--teal-bg)}
+.pill.done{color:var(--green);background:var(--green-bg)}
+.pill.cancelled{color:var(--red);background:var(--red-bg)}
+.pill.fresh{background:var(--grad);color:#fff}.pill.fresh::before{background:#fff}
+.tag{font-size:12px;font-weight:700;color:var(--dim);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.repeat-tag{display:inline-flex;align-items:center;gap:5px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle;box-shadow:0 4px 12px rgba(255,61,0,.3)}
+.repeat-tag::before{content:"↻";font-size:12.5px;line-height:1;font-weight:800}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:42px;background:var(--grad);color:#fff;font-weight:800;font-size:13.5px}
+.btn.sec{background:#2c2c31;color:var(--text)} .btn.danger{background:var(--red-bg);color:var(--red)}
+.done-note{color:var(--faint);font-size:13px;font-weight:700}
+.emailed-note{display:flex;gap:10px;align-items:flex-start;background:var(--green-bg);border:1px solid rgba(74,222,128,.32);border-radius:11px;padding:10px 12px;margin-top:12px;font-size:12.5px;line-height:1.45}
+.emailed-note svg{width:17px;height:17px;color:var(--green);flex:none;margin-top:1px}
+.emailed-note b{color:var(--green)}
+.emailed-note .addr{color:var(--dim);font-weight:600;word-break:break-all}
+.emailed-note .ses{color:var(--faint);font-size:11.5px;font-weight:600}
+
+/* previous orders — inside card */
+.history{margin-top:14px;background:var(--inset);border:1px solid var(--line-soft);border-radius:12px;padding:13px 14px 6px}
+.history h4{margin:0 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#ffb27a;display:flex;justify-content:space-between;gap:8px}
+.history h4 span{color:var(--faint);letter-spacing:0;text-transform:none;font-weight:700}
+.hist-row{display:flex;gap:12px;padding:10px 0;border-top:1px dashed #2e2e33}
+.hist-row:first-of-type{border-top:0}
+.hist-date{flex:none;width:118px}
+.hist-date b{display:block;font-size:13px}.hist-date span{font-size:11.5px;color:var(--faint);font-weight:700}
+.hist-main{flex:1;min-width:0;font-size:13px;color:var(--dim)}
+.hist-main b{color:var(--text)}
+.hist-main .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.hist-main .who .phone{color:var(--dim);font-weight:500;font-size:12.5px}
+.hist-total{font-weight:800;font-size:13.5px;white-space:nowrap}
+.hist-toggle{border:0;background:none;color:#ffb27a;font-weight:800;font-size:13px;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
+
+/* chart / finance */
+.panel-card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:18px}
+.panel-card h3{margin:0 0 4px;font-size:16px}.panel-card .hint{margin:0 0 14px;font-size:12.5px;color:var(--faint)}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--faint);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:11px 6px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tr:last-child td{border-bottom:0}
+
+/* RIGHT RAIL */
+.rail{position:sticky;top:0;height:100vh;overflow-y:auto;background:#1a1a1d;border-left:1px solid var(--line-soft);padding:22px 20px 28px}
+.rail h3{margin:0;font-size:16px;font-weight:800}
+.rail .sec{margin-top:22px}
+.rail .sec-head2{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rail .sec-head2 h3{font-size:14.5px}.rail .sec-head2 span{font-size:12px;color:var(--faint);font-weight:700}
+.cust-box{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+.cust-box .avatar{width:46px;height:46px;font-size:15px}
+.cust-box b{display:block;font-size:15px}.cust-box span{font-size:12.5px;color:var(--dim)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kv div{background:var(--card);border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px}
+.kv span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:800}
+.kv b{font-size:14px}
+.addr{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+.addr .pin{display:flex;gap:10px}.addr svg{color:var(--o1);width:18px;height:18px;flex:none;margin-top:2px}
+.addr b{display:block;font-size:14px}.addr p{margin:3px 0 0;font-size:12.5px;color:var(--dim)}
+.cart-line{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #2e2e33;font-size:13.5px}
+.cart-line:last-of-type{border-bottom:0}
+.cart-line .qn{width:26px;height:26px;border-radius:8px;background:rgba(255,125,24,.14);color:#ffb27a;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.cart-line .nm{flex:1}.cart-line .pr{font-weight:800;white-space:nowrap}
+.tot-row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--dim);padding:5px 0}
+.tot-row.grand{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;color:var(--text);font-weight:800;font-size:16px}
+.rail .btn{width:100%;min-height:48px;margin-top:12px}
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:#2c2c31;border-radius:2px}
+.tl-item{position:relative;padding:0 0 16px}
+.tl-item::before{content:"";position:absolute;left:-18px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--o1)}
+.tl-item b{font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.tl-item b span{color:#ffb27a}
+.tl-item p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:34px 18px;text-align:center;color:var(--dim)}
+.empty strong{display:block;color:var(--text);margin-bottom:4px}
+.foot{margin-top:26px;text-align:center;color:var(--faint);font-size:12.5px}
+
+/* messages / chats */
+.chat-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:15px 16px;cursor:pointer}
+.chat-row:hover{border-color:var(--line)}
+.chat-row .avatar{width:46px;height:46px;font-size:14px}
+.chat-main{flex:1;min-width:0}
+.chat-top{display:flex;gap:8px;align-items:baseline}
+.chat-top b{font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-top .ctime{font-size:12px;color:var(--faint);font-weight:700;white-space:nowrap}
+.chat-sub{display:flex;gap:8px;align-items:center;margin-top:2px}
+.chat-sub .phone{font-size:12.5px;color:var(--dim)}
+.chat-preview{margin-top:5px;font-size:13.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row.unread .chat-preview{color:var(--text);font-weight:700}
+.unread-badge{flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--grad);color:#fff;font-size:12px;font-weight:800;line-height:24px;text-align:center;box-shadow:0 4px 12px rgba(255,61,0,.3)}
+.thread{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden}
+.thread-head{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line-soft);background:var(--inset)}
+.thread-head .avatar{width:44px;height:44px;font-size:14px}
+.thread-head b{display:block;font-size:15.5px;line-height:1.2}
+.thread-head span{font-size:12.5px;color:var(--dim)}
+.back-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:13px;padding:9px 14px;border-radius:999px;min-height:40px;margin-bottom:12px}
+.back-btn svg{width:16px;height:16px}
+.thread-body{padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto}
+.bubble{max-width:78%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.5;overflow-wrap:break-word}
+.bubble .btime{display:block;margin-top:5px;font-size:11px;font-weight:700;opacity:.65}
+.bubble.cust{align-self:flex-start;background:var(--card2);border:1px solid var(--line-soft);border-bottom-left-radius:5px}
+.bubble.admin{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
+.thread-note{padding:10px 16px 0;font-size:12px;color:var(--faint);text-align:center}
+.reply-form{display:flex;gap:10px;padding:14px 16px 16px;align-items:flex-end}
+.reply-form textarea{flex:1;min-width:0;background:var(--inset);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:12px 14px;min-height:48px;max-height:120px;resize:vertical;outline:none}
+.reply-form textarea:focus{border-color:var(--o1)}
+.reply-form textarea::placeholder{color:var(--faint)}
+.reply-form .btn{min-height:48px;white-space:nowrap}
+@media(max-width:560px){.bubble{max-width:88%}.reply-form{flex-direction:column;align-items:stretch}.reply-form .btn{width:100%}.chat-row{padding:13px 14px}.chat-row .avatar{width:42px;height:42px}.thread-body{max-height:58vh;padding:14px 12px 6px}.thread-head{padding:12px}.reply-form{padding:12px}}
+
+/* login gate */
+.login-gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.login-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 26px 24px}
+.login-brand{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.login-brand .mark{width:48px;height:48px;font-size:19px}
+.login-brand b{display:block;font-size:16.5px;line-height:1.15}
+.login-brand span{font-size:12.5px;color:var(--dim)}
+.login-card h1{font-family:Fraunces,serif;font-size:26px;margin:18px 0 4px;letter-spacing:-.02em}
+.login-card .sub{margin:0 0 20px;color:var(--dim);font-size:13.5px;line-height:1.5}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.field .inp{display:flex;align-items:center;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:0 6px 0 14px}
+.field .inp:focus-within{border-color:var(--o1)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:none;height:48px;color:var(--text)}
+.field input::placeholder{color:var(--faint)}
+.eye-btn{width:40px;height:40px;border:0;background:none;color:var(--dim);display:grid;place-items:center;border-radius:9px;flex:none}
+.eye-btn svg{width:19px;height:19px}
+.login-err{display:none;background:var(--red-bg);border:1px solid rgba(255,107,94,.35);color:#ffb4ab;font-size:13px;font-weight:700;border-radius:11px;padding:10px 12px;margin-bottom:14px;line-height:1.45}
+.login-err.show{display:block}
+.login-btn{width:100%;min-height:50px;font-size:15px;border-radius:12px}
+.login-hint{margin-top:16px;background:var(--inset);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--dim)}
+.login-hint b{color:var(--text)}
+.login-hint code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#2c2c31;color:#ffb27a;padding:2px 7px;border-radius:6px;font-size:12.5px;font-weight:700}
+.logout-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;border:1px solid var(--line);background:transparent;color:var(--dim);font-weight:700;font-size:13px;padding:10px 12px;border-radius:11px;min-height:42px}
+.logout-btn:hover{background:var(--red-bg);color:var(--red);border-color:rgba(255,107,94,.35)}
+.logout-btn svg{width:17px;height:17px}
+
+/* print receipt */
+.print-overlay{position:fixed;inset:0;z-index:80;background:rgba(8,8,10,.78);overflow-y:auto;padding:22px 16px 40px}
+.print-bar{display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.receipt{background:#fff;color:#1c1c1f;max-width:560px;margin:0 auto;border-radius:10px;padding:30px 30px 24px;font-size:14px;line-height:1.5}
+.receipt .r-head{text-align:center;border-bottom:2px solid #1c1c1f;padding-bottom:14px;margin-bottom:14px}
+.receipt .r-head .r-mark{font-family:Fraunces,serif;font-size:24px;font-weight:700}
+.receipt .r-head p{margin:2px 0 0;color:#555;font-size:12.5px}
+.receipt .r-sample{display:inline-block;margin-top:8px;border:1.5px solid #ff3d00;color:#ff3d00;font-weight:800;font-size:11px;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
+.receipt .r-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
+.receipt .r-meta b{font-size:14px}
+.receipt .r-sec{border-top:1px dashed #bbb;margin-top:12px;padding-top:12px}
+.receipt .r-sec h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#777}
+.receipt table{width:100%;border-collapse:collapse;font-size:13.5px;color:#1c1c1f}
+.receipt th{text-align:left;color:#777;border-bottom:1px solid #ddd;padding:6px 4px;text-transform:none;letter-spacing:0;font-size:12px}
+.receipt td{padding:7px 4px;border-bottom:1px solid #eee;vertical-align:top}
+.receipt .num{text-align:right;white-space:nowrap}
+.receipt .r-tot{display:flex;justify-content:space-between;padding:4px 0;font-size:13.5px;color:#444}
+.receipt .r-tot.grand{border-top:2px solid #1c1c1f;margin-top:8px;padding-top:10px;font-size:17px;font-weight:800;color:#1c1c1f}
+.receipt .r-foot{text-align:center;color:#888;font-size:12px;margin-top:16px;border-top:1px dashed #bbb;padding-top:12px}
+@media print{
+  body{background:#fff!important;padding:0!important}
+  .shell,.login-gate,.overlay,.print-bar{display:none!important}
+  .print-overlay{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  .receipt{max-width:none!important;border-radius:0!important;padding:6mm!important}
+}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(8,8,10,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#1e1e21;border:1px solid var(--line);border-radius:18px;width:100%;max-width:540px;max-height:90vh;overflow:auto;padding:22px}
+.modal h3{margin:0;font-size:19px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.dgrid span.k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:800;margin-bottom:2px}
+.dgrid .v{font-weight:700}
+.mnote{background:var(--inset);border:1px solid var(--line-soft);border-radius:11px;padding:12px 14px;margin-top:6px;font-size:13.5px}
+.mactions{display:flex;gap:10px;margin-top:18px}.mactions .btn{flex:1}
+
+@media(max-width:1240px){
+  .shell{grid-template-columns:220px minmax(0,1fr) 320px}
+  .stats{grid-template-columns:repeat(2,1fr)} .cats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;padding:14px}
+  .nav{flex-direction:row;flex-wrap:wrap}.nav-btn{width:auto}.nav-btn .cnt{display:none}
+  .nav-label,.side-card{display:none}.logo{border:0;padding-bottom:8px}
+  .side-user{display:none}
+  .rail{position:static;height:auto;border-left:0;border-top:1px solid var(--line-soft)}
+  .centre{padding:18px 16px 32px}
+}
+@media(max-width:560px){
+  .dishes,.fin-grid{grid-template-columns:1fr}
+  .hist-date{width:92px}.page-head h2{font-size:26px}
+}
+</style>
+</head>
+<body>
+<!-- ================= LOGIN GATE ================= -->
+<div class="login-gate" id="loginGate">
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="login-brand">
+      <div class="mark">CR</div>
+      <div><b>Cottage Randwick</b><span>Restaurant Admin</span></div>
+    </div>
+    <h1>Admin sign in</h1>
+    <p class="sub">Enter your User ID and password to open the admin panel.</p>
+    <div class="login-err" id="loginError" role="alert">Incorrect User ID or password. Please check and try again.</div>
+    <div class="field">
+      <label for="loginUser">User ID</label>
+      <div class="inp"><input type="text" id="loginUser" autocomplete="username" placeholder="Enter User ID" autocapitalize="none" spellcheck="false"/></div>
+    </div>
+    <div class="field">
+      <label for="loginPass">Password</label>
+      <div class="inp">
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="Enter password"/>
+        <button type="button" class="eye-btn" id="togglePass" aria-label="Show password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn login-btn">Sign in to Admin Panel →</button>
+    <div class="login-hint">
+      <b>Private admin access</b><br>
+      Sign in with the User ID and password provided to you separately. They are not shown on this screen.
+    </div>
+  </form>
+</div>
+
+<div class="shell" id="appShell" hidden>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="mark">CR</div>
+      <div><b>Cottage Randwick</b><span>Restaurant Admin</span></div>
+    </div>
+
+    <div class="nav-label">Menu</div>
+    <nav class="nav" aria-label="Admin sections">
+      <button class="nav-btn" data-nav="dashboard" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-btn" data-nav="orders" aria-selected="true">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Orders <span class="cnt" id="navOrdersCount"></span>
+      </button>
+      <button class="nav-btn" data-nav="messages" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+        Messages <span class="cnt newcnt" id="navMsgUnread"></span>
+      </button>
+      <button class="nav-btn" data-nav="reservations" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Reservations <span class="cnt newcnt" id="navResNew"></span>
+      </button>
+      <button class="nav-btn" data-nav="finance" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+        Finance
+      </button>
+    </nav>
+
+    <div class="nav-label">Kitchen note</div>
+    <div style="padding:0 10px;color:var(--dim);font-size:13px;line-height:1.55">Lunch rush sample view — new orders land at the top of Orders, with each customer's history underneath.</div>
+
+    <div class="side-card">
+      <b>Sample data only</b>
+      <p>UI preview for layout sign-off. Nothing here is connected to a live database or payment system yet.</p>
+    </div>
+    <div class="side-user">
+      <div class="avatar">AD</div>
+      <div><b>Admin</b><span>User ID: admin · Signed in</span></div>
+    </div>
+    <button class="logout-btn" id="logoutBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      Log out
+    </button>
+  </aside>
+
+  <!-- ================= CENTRE ================= -->
+  <main class="centre">
+    <div class="toprow">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="searchInput" placeholder="Search customer, phone or order number…" aria-label="Search"/>
+      </label>
+      <span class="sample-badge"><i></i>SAMPLE DATA — UI PREVIEW</span>
+      <button class="icon-btn" id="bellBtn" aria-label="New reservations">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="badge" id="bellBadge">0</span>
+      </button>
+    </div>
+
+    <div class="page-head">
+      <h2 id="pageTitle">Orders</h2>
+      <p id="dateLine"></p>
+    </div>
+
+    <!-- ===== ORDERS VIEW (default / first) ===== -->
+    <section id="view-orders">
+      <div class="stats">
+        <div class="stat"><div class="lab">Orders today</div><div class="val" id="stOrders">–</div><div class="sub"><b>▲ 12%</b> vs yesterday</div></div>
+        <div class="stat"><div class="lab">Revenue today</div><div class="val" id="stRevenue">–</div><div class="sub"><b>▲ 8%</b> vs yesterday</div></div>
+        <div class="stat"><div class="lab">Awaiting action</div><div class="val" id="stPending">–</div><div class="sub">New → Ready, not yet done</div></div>
+        <div class="stat"><div class="lab">Avg. order value</div><div class="val" id="stAvg">–</div><div class="sub">Sample lunch service</div></div>
+      </div>
+
+      <div class="sec-head"><h3>Live orders</h3><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Tap an order to load it in the cart panel → <button class="btn sec" id="printSelectedBtn" type="button" style="display:inline-flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>PDF receipt — selected order</button></span></div>
+      <div class="chips" id="orderChips"></div>
+      <div class="list" id="ordersList"></div>
+      <div class="empty" id="ordersEmpty" hidden><strong>No orders match</strong>Try a different search or status filter.</div>
+    </section>
+
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <section id="view-dashboard" hidden>
+      <div class="sec-head" style="margin-top:6px"><h3>Categories</h3><span>Sample menu structure</span></div>
+      <div class="cats" id="cats"></div>
+
+      <div class="sec-head"><h3>Popular dishes</h3><span>This week · by quantity sold</span></div>
+      <div class="dishes" id="dishes"></div>
+
+      <div class="sec-head"><h3>Order reports</h3><span>Last 7 days</span></div>
+      <div class="panel-card">
+        <h3>Daily sales</h3>
+        <p class="hint">Sample figures for layout preview — today is highlighted.</p>
+        <div id="salesChart"></div>
+        <div class="fin-grid" style="margin-top:16px">
+          <div class="kv" style="margin:0;grid-template-columns:1fr 1fr">
+            <div><span>Sales today</span><b id="dashToday">–</b></div>
+            <div><span>Sales this week</span><b id="dashWeek">–</b></div>
+          </div>
+          <div style="display:flex;align-items:center;color:var(--dim);font-size:13px;padding:4px 2px">Busiest sample day this week was the most recent Saturday lunch + dinner service.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RESERVATIONS VIEW ===== -->
+    <section id="view-reservations" hidden>
+      <div class="chips" id="resChips"></div>
+      <div class="list" id="resList"></div>
+      <div class="empty" id="resEmpty" hidden><strong>No reservations match</strong>Try a different search or status filter.</div>
+    </section>
+
+    <!-- ===== MESSAGES VIEW ===== -->
+    <section id="view-messages" hidden>
+      <div id="chatListWrap">
+        <div class="sec-head" style="margin-top:6px"><h3>Customer chats</h3><span id="chatListMeta">Sample chats</span></div>
+        <div class="list" id="chatList"></div>
+        <div class="empty" id="chatEmpty" hidden><strong>No chats match</strong>Try a different search.</div>
+      </div>
+      <div id="chatThreadWrap" hidden>
+        <button class="back-btn" id="chatBack" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          All chats
+        </button>
+        <div class="thread">
+          <div class="thread-head">
+            <div class="avatar" id="tAvatar">–</div>
+            <div style="min-width:0;flex:1"><b id="tName">—</b><span id="tPhone">—</span></div>
+            <span class="tag">Sample chat</span>
+          </div>
+          <div class="thread-body" id="tBody"></div>
+          <p class="thread-note">Sample chat — replies you type here stay in this preview only and are not sent to the customer.</p>
+          <form class="reply-form" id="replyForm">
+            <textarea id="replyInput" rows="1" placeholder="Type a reply to the customer…" aria-label="Type a reply"></textarea>
+            <button class="btn" type="submit">Send reply</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FINANCE VIEW ===== -->
+    <section id="view-finance" hidden>
+      <div class="stats">
+        <div class="stat"><div class="lab">Sales today</div><div class="val" id="finToday">–</div><div class="sub"><b>▲ 8%</b> vs yesterday</div></div>
+        <div class="stat"><div class="lab">Sales this week</div><div class="val" id="finWeek">–</div><div class="sub"><b>▲ 5%</b> vs last week</div></div>
+        <div class="stat"><div class="lab">Top dish revenue</div><div class="val" id="finTopRev">–</div><div class="sub" id="finTopName"></div></div>
+        <div class="stat"><div class="lab">Orders this week</div><div class="val">148</div><div class="sub">Sample count</div></div>
+      </div>
+      <div class="panel-card" style="margin-bottom:12px">
+        <h3>Daily sales report</h3>
+        <p class="hint">Choose a period — daily, weekly, monthly, yearly or a custom From–To range — to see its complete sample record: total orders, total revenue and the full order list with amounts. Then download it as a PDF report for the owner's records.</p>
+        <div class="chips" id="reportPeriodChips" style="margin:0 0 14px">
+          <button class="chip" type="button" data-period="daily" aria-pressed="true">Daily</button>
+          <button class="chip" type="button" data-period="weekly" aria-pressed="false">Weekly</button>
+          <button class="chip" type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+          <button class="chip" type="button" data-period="yearly" aria-pressed="false">Yearly</button>
+          <button class="chip" type="button" data-period="custom" aria-pressed="false">Custom range</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px">
+          <div class="field" style="margin:0;flex:1 1 190px" id="grpDaily">
+            <label for="reportDate">Report day</label>
+            <div class="inp"><input type="date" id="reportDate"/></div>
+          </div>
+          <div class="field" style="margin:0;flex:1 1 190px" id="grpWeekly" hidden>
+            <label for="reportWeekDate">Any day in the week</label>
+            <div class="inp"><input type="date" id="reportWeekDate"/></div>
+          </div>
+          <div class="field" style="margin:0;flex:1 1 190px" id="grpMonthly" hidden>
+            <label for="reportMonth">Month</label>
+            <div class="inp"><input type="month" id="reportMonth"/></div>
+          </div>
+          <div class="field" style="margin:0;flex:1 1 190px" id="grpYearly" hidden>
+            <label for="reportYear">Year</label>
+            <div class="inp"><input type="number" id="reportYear" min="2024" max="2030" step="1"/></div>
+          </div>
+          <div id="grpCustom" style="display:none;gap:10px;flex:1 1 280px;flex-wrap:wrap">
+            <div class="field" style="margin:0;flex:1 1 130px"><label for="reportFrom">From</label><div class="inp"><input type="date" id="reportFrom"/></div></div>
+            <div class="field" style="margin:0;flex:1 1 130px"><label for="reportTo">To</label><div class="inp"><input type="date" id="reportTo"/></div></div>
+          </div>
+          <button class="btn" id="reportPdfBtn" type="button" style="min-height:48px">Download PDF report</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--dim)">Period: <b id="reportPeriodLabel" style="color:var(--text)">—</b></p>
+        <div class="stats" style="margin:0 0 14px;grid-template-columns:repeat(3,1fr)">
+          <div class="stat"><div class="lab">Orders</div><div class="val" id="repCount">–</div><div class="sub">On the selected day</div></div>
+          <div class="stat"><div class="lab">Total revenue</div><div class="val" id="repRevenue">–</div><div class="sub">Excludes cancelled orders</div></div>
+          <div class="stat"><div class="lab">Avg. order value</div><div class="val" id="repAvg">–</div><div class="sub">Sample data</div></div>
+        </div>
+        <div style="overflow:auto;max-height:440px" id="reportTableWrap">
+          <table><thead><tr><th>Order</th><th>Time</th><th>Customer</th><th>Type</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody id="reportRows"></tbody></table>
+        </div>
+        <div class="empty" id="reportEmpty" hidden><strong>No sample orders for this period</strong>Pick a period that includes today or an earlier day to see the sample record.</div>
+      </div>
+      <div class="panel-card">
+        <h3>Recent sample transactions</h3>
+        <p class="hint">Derived from the sample orders on this page — not real payments.</p>
+        <div style="overflow-x:auto">
+        <table><thead><tr><th>Order</th><th>Customer</th><th>Type</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody id="finRows"></tbody></table>
+        </div>
+      </div>
+      <div class="panel-card" style="margin-top:12px">
+        <h3>Top-selling items</h3><p class="hint">This week, by quantity sold</p>
+        <div id="finTopItems"></div>
+      </div>
+    </section>
+
+    <p class="foot">Cottage Randwick admin — UI preview with sample data only, not connected to a live database yet.</p>
+  </main>
+
+  <!-- ================= RIGHT RAIL : delivery + cart + history ================= -->
+  <aside class="rail" aria-label="Selected order details">
+    <div class="sec-head2"><h3 id="railTitle">Current order</h3><span id="railOrderId"></span></div>
+
+    <div class="cust-box">
+      <div class="avatar" id="rAvatar">–</div>
+      <div style="min-width:0"><b id="rName">—</b><span id="rPhone">—</span></div>
+      <span class="pill fresh" id="rTag" style="margin-left:auto">Returning</span>
+    </div>
+    <div class="kv">
+      <div><span>Total orders</span><b id="rTotalOrders">—</b></div>
+      <div><span>Lifetime spend</span><b id="rSpent">—</b></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head2"><h3>Delivery address</h3><span id="rType"></span></div>
+      <div class="addr">
+        <div class="pin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div><b id="rAddrTitle">—</b><p id="rAddr">—</p><p id="rAddrNote" style="color:var(--faint)"></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head2"><h3>Cart</h3><span id="rStatus"></span></div>
+      <div id="rCart"></div>
+      <div id="rTotals"></div>
+      <button class="btn" id="rAction">Confirm order</button>
+      <button class="btn danger" id="rCancel" style="margin-top:8px">Cancel order</button>
+      <button class="btn sec" id="rPrint" style="margin-top:8px">Download order PDF</button>
+      <div id="rEmailed"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head2"><h3>Previous orders</h3><span id="rHistCount"></span></div>
+      <p style="margin:0 0 14px;font-size:12.5px;color:var(--dim)" id="rHistIntro"></p>
+      <div class="timeline" id="rTimeline"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Reservation detail modal -->
+<div class="overlay" id="resModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="flex:1"><h3 id="mName">Reservation</h3><div style="color:var(--dim);font-size:13px" id="mSub"></div></div>
+      <span class="pill" id="mStatus"></span>
+      <button class="icon-btn" id="mClose" aria-label="Close" style="width:40px;height:40px">✕</button>
+    </div>
+    <div class="dgrid">
+      <div><span class="k">Date</span><span class="v" id="mDate"></span></div>
+      <div><span class="k">Time</span><span class="v" id="mTime"></span></div>
+      <div><span class="k">Guests</span><span class="v" id="mGuests"></span></div>
+      <div><span class="k">Table</span><span class="v" id="mTable"></span></div>
+      <div><span class="k">Phone</span><span class="v" id="mPhone"></span></div>
+      <div><span class="k">Email</span><span class="v" id="mEmail"></span></div>
+    </div>
+    <div class="mnote" id="mNoteWrap"><b style="display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:3px">Note</b><span id="mNote"></span></div>
+    <div class="mactions" id="mActions">
+      <button class="btn" id="mConfirm">Confirm reservation</button>
+      <button class="btn danger" id="mCancel">Cancel reservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print receipt preview -->
+<div class="print-overlay" id="printOverlay" hidden>
+  <div class="print-bar">
+    <button class="btn" id="doPdfBtn" type="button">Download PDF receipt</button>
+    <button class="btn sec" id="closePrintBtn" type="button">Close</button>
+  </div>
+  <div class="receipt" id="printSheet" role="document" aria-label="Printable order receipt"></div>
+</div>
+
+<script>
+var PRICES={"Chicken Shawarma Plate":24.50,"Hummus & Pita":12.00,"Mint Lemonade":7.50,"Beef Burger":19.00,"Loaded Fries":11.00,"Soft Drink":5.00,"Lamb Shawarma Wrap":18.50,"Falafel Salad":16.90,"Garlic Sauce (extra)":2.00,"Mixed Grill Platter":38.00,"Turkish Tea":6.00,"Chicken Shawarma Wrap":17.50,"Chips":7.00,"Beef Shawarma Wrap":18.00,"Fattoush Salad":14.50,"Vegetarian Mezze Plate":26.50,"Baklava (4 pc)":12.25};
+
+var orders=[
+ {id:"CR-1042",name:"Sarah Mitchell",phone:"0412 884 210",email:"sarah.mitchell@example.com",time:"12:42 PM · Today",type:"Delivery",status:"New",total:81.00,fee:5.00,tag:"Returning",lifetimeOrders:14,lifetimeSpent:512.30,
+  address:"Unit 4 / 42 Belmore Road, Randwick NSW 2031",addrNote:"Sample address · Leave at front door, ring bell once",
+  items:[{q:2,n:"Chicken Shawarma Plate"},{q:1,n:"Hummus & Pita"},{q:2,n:"Mint Lemonade"}],
+  history:[
+   {id:"CR-0987",day:"Sunday",date:"7 Dec 2026",items:"1× Lamb Shawarma Wrap · 1× Fattoush Salad · 2× Soft Drink",total:43.00},
+   {id:"CR-0914",day:"Wednesday",date:"3 Dec 2026",items:"2× Chicken Shawarma Wrap · 1× Chips",total:42.00},
+   {id:"CR-0841",day:"Saturday",date:"29 Nov 2026",items:"1× Mixed Grill Platter · 1× Hummus & Pita · 2× Turkish Tea",total:62.00}
+  ]},
+ {id:"CR-1041",name:"James O'Brien",phone:"0433 517 902",email:"james.obrien@example.com",time:"12:31 PM · Today",type:"Pickup",status:"New",total:32.00,fee:0,tag:"Returning",lifetimeOrders:5,lifetimeSpent:158.90,
+  address:"Pickup at counter — Cottage Randwick",addrNote:"Sample · Customer arriving in ~15 minutes",
+  items:[{q:1,n:"Beef Burger"},{q:1,n:"Loaded Fries"},{q:1,n:"Soft Drink"}],
+  history:[
+   {id:"CR-0995",day:"Monday",date:"8 Dec 2026",items:"1× Beef Burger · 1× Chips · 1× Soft Drink",total:31.00},
+   {id:"CR-0870",day:"Friday",date:"28 Nov 2026",items:"2× Beef Shawarma Wrap · 1× Loaded Fries",total:47.00}
+  ]},
+ {id:"CR-1040",name:"Ayesha Khan",phone:"0405 229 614",email:"ayesha.khan@example.com",time:"12:18 PM · Today",type:"Delivery",status:"Confirmed",total:54.90,fee:5.00,tag:"Returning",lifetimeOrders:9,lifetimeSpent:388.75,
+  address:"18 / 7 Perouse Road, Randwick NSW 2031",addrNote:"Sample address · Call on arrival",
+  items:[{q:2,n:"Lamb Shawarma Wrap"},{q:1,n:"Falafel Salad"},{q:1,n:"Garlic Sauce (extra)"}],
+  history:[
+   {id:"CR-1002",day:"Tuesday",date:"9 Dec 2026",items:"1× Chicken Shawarma Plate · 1× Mint Lemonade",total:32.00},
+   {id:"CR-0933",day:"Thursday",date:"4 Dec 2026",items:"2× Lamb Shawarma Wrap · 1× Falafel Salad",total:53.90},
+   {id:"CR-0798",day:"Sunday",date:"23 Nov 2026",items:"1× Vegetarian Mezze Plate · 1× Baklava (4 pc)",total:38.75}
+  ]},
+ {id:"CR-1039",name:"Daniel Nguyen",phone:"0421 760 388",email:"daniel.nguyen@example.com",time:"12:05 PM · Today",type:"Dine-In",status:"Preparing",total:46.00,fee:0,tag:"Returning",lifetimeOrders:6,lifetimeSpent:231.00,
+  address:"Dine-in — Table 6, main dining room",addrNote:"Sample · Seated at 12:00 PM",
+  items:[{q:1,n:"Mixed Grill Platter"},{q:2,n:"Turkish Tea"}],
+  history:[
+   {id:"CR-0961",day:"Saturday",date:"6 Dec 2026",items:"1× Mixed Grill Platter · 1× Fattoush Salad",total:52.50},
+   {id:"CR-0855",day:"Tuesday",date:"25 Nov 2026",items:"2× Chicken Shawarma Plate · 2× Mint Lemonade",total:64.00}
+  ]},
+ {id:"CR-1038",name:"Emily Carter",phone:"0455 093 127",email:"emily.carter@example.com",time:"11:52 AM · Today",type:"Pickup",status:"Done",total:24.50,fee:0,tag:"New",lifetimeOrders:1,lifetimeSpent:24.50,
+  address:"Pickup at counter — Cottage Randwick",addrNote:"Sample · First order from this customer",
+  items:[{q:1,n:"Chicken Shawarma Wrap"},{q:1,n:"Chips"}],
+  history:[]},
+ {id:"CR-1037",name:"Michael Ross",phone:"0418 640 275",email:"michael.ross@example.com",time:"11:37 AM · Today",type:"Delivery",status:"Ready",total:79.20,fee:5.00,tag:"Returning",lifetimeOrders:11,lifetimeSpent:455.10,
+  address:"9 Alison Road, Randwick NSW 2031",addrNote:"Sample address · Gate code in order notes (sample)",
+  items:[{q:3,n:"Beef Shawarma Wrap"},{q:2,n:"Fattoush Salad"},{q:3,n:"Soft Drink"}],
+  history:[
+   {id:"CR-1010",day:"Tuesday",date:"9 Dec 2026",items:"2× Beef Shawarma Wrap · 1× Loaded Fries",total:47.00},
+   {id:"CR-0948",day:"Friday",date:"5 Dec 2026",items:"1× Mixed Grill Platter · 2× Fattoush Salad · 2× Soft Drink",total:77.00},
+   {id:"CR-0812",day:"Monday",date:"24 Nov 2026",items:"3× Beef Shawarma Wrap · 1× Hummus & Pita",total:66.00}
+  ]},
+ {id:"CR-1036",name:"Priya Sharma",phone:"0439 812 540",email:"priya.sharma@example.com",time:"11:20 AM · Today",type:"Dine-In",status:"Cancelled",total:38.75,fee:0,tag:"New",lifetimeOrders:3,lifetimeSpent:96.40,
+  address:"Dine-in — Table 3, window side",addrNote:"Sample · Seated at 11:15 AM",
+  items:[{q:1,n:"Vegetarian Mezze Plate"},{q:1,n:"Baklava (4 pc)"}],
+  history:[
+   {id:"CR-0979",day:"Sunday",date:"7 Dec 2026",items:"1× Falafel Salad · 1× Hummus & Pita · 1× Mint Lemonade",total:36.40},
+   {id:"CR-0901",day:"Monday",date:"1 Dec 2026",items:"1× Vegetarian Mezze Plate",total:26.50}
+  ]}
+];
+
+var reservations=[
+ {id:"RS-209",name:"Zara Ahmed",phone:"0413 902 486",email:"zara.ahmed@example.com",date:"Today",time:"6:00 PM",guests:2,table:"Table 4",status:"New",note:"Window seat if possible, please."},
+ {id:"RS-208",name:"Olivia Bennett",phone:"0422 315 908",email:"olivia.bennett@example.com",date:"Today",time:"6:30 PM",guests:4,table:"Table 7",status:"Confirmed",note:""},
+ {id:"RS-207",name:"Liam Walker",phone:"0407 552 431",email:"liam.walker@example.com",date:"Today",time:"7:00 PM",guests:2,table:"Table 3",status:"Confirmed",note:"Quiet corner preferred."},
+ {id:"RS-206",name:"Fatima Al-Sayed",phone:"0451 208 773",email:"fatima.alsayed@example.com",date:"Today",time:"7:30 PM",guests:6,table:"Table 12",status:"New",note:"Birthday dinner — we are bringing a cake."},
+ {id:"RS-205",name:"Noah Thompson",phone:"0436 984 120",email:"noah.thompson@example.com",date:"Today",time:"8:00 PM",guests:3,table:"Table 5",status:"Confirmed",note:""},
+ {id:"RS-204",name:"Grace Liu",phone:"0419 437 665",email:"grace.liu@example.com",date:"Today",time:"8:30 PM",guests:8,table:"Table 14",status:"Pending",note:"Two guests need wheelchair access."},
+ {id:"RS-203",name:"Jack Murphy",phone:"0402 771 349",email:"jack.murphy@example.com",date:"Tomorrow",time:"12:30 PM",guests:2,table:"Table 2",status:"Confirmed",note:""},
+ {id:"RS-202",name:"Sophia Rossi",phone:"0448 610 295",email:"sophia.rossi@example.com",date:"Tomorrow",time:"6:00 PM",guests:5,table:"Table 9",status:"Cancelled",note:"Cancelled by phone."}
+];
+
+var chats=[
+ {id:"CH-301",name:"Sarah Mitchell",phone:"0412 884 210",unread:2,lastTime:"12:38 PM",
+  messages:[
+   {from:"customer",text:"Hi, I just placed order #CR-1042 — could you add extra garlic sauce please?",time:"12:36 PM"},
+   {from:"customer",text:"And please ring the bell once when you arrive, baby is sleeping.",time:"12:38 PM"}
+  ]},
+ {id:"CH-302",name:"Ayesha Khan",phone:"0405 229 614",unread:1,lastTime:"12:15 PM",
+  messages:[
+   {from:"admin",text:"Hi Ayesha, your order #CR-1040 is confirmed and being prepared.",time:"12:10 PM"},
+   {from:"customer",text:"Thank you! Roughly how long for delivery?",time:"12:15 PM"}
+  ]},
+ {id:"CH-303",name:"Zara Ahmed",phone:"0413 902 486",unread:1,lastTime:"11:58 AM",
+  messages:[
+   {from:"customer",text:"Hello, I have a reservation tonight at 6 PM for 2 — can we get a window seat if possible?",time:"11:58 AM"}
+  ]},
+ {id:"CH-304",name:"James O'Brien",phone:"0433 517 902",unread:0,lastTime:"11:40 AM",
+  messages:[
+   {from:"customer",text:"Hi, is my pickup order ready yet?",time:"11:32 AM"},
+   {from:"admin",text:"Hi James, almost — about 5 more minutes at the counter.",time:"11:35 AM"},
+   {from:"customer",text:"Perfect, see you soon.",time:"11:40 AM"}
+  ]},
+ {id:"CH-305",name:"Fatima Al-Sayed",phone:"0451 208 773",unread:0,lastTime:"10:52 AM",
+  messages:[
+   {from:"customer",text:"Hi, for our birthday booking tonight we are bringing a cake — is that okay to store in your fridge?",time:"10:47 AM"},
+   {from:"admin",text:"Of course, bring it in and we will keep it chilled until dessert time.",time:"10:52 AM"}
+  ]},
+ {id:"CH-306",name:"Daniel Nguyen",phone:"0421 760 388",unread:0,lastTime:"Yesterday",
+  messages:[
+   {from:"customer",text:"Thanks for dinner last night, the mixed grill was great.",time:"Yesterday"},
+   {from:"admin",text:"Glad you enjoyed it, Daniel — hope to see you again soon!",time:"Yesterday"}
+  ]}
+];
+
+var categories=[
+ {n:"Shawarma",c:18,g:"linear-gradient(135deg,#ff7d18,#ff3d00)",ini:"SH"},
+ {n:"Burgers",c:9,g:"linear-gradient(135deg,#b45309,#7c2d12)",ini:"BU"},
+ {n:"Grill & Platters",c:11,g:"linear-gradient(135deg,#57534e,#292524)",ini:"GR"},
+ {n:"Mezze & Salads",c:14,g:"linear-gradient(135deg,#365314,#1a2e05)",ini:"MZ"},
+ {n:"Wraps",c:12,g:"linear-gradient(135deg,#9a3412,#431407)",ini:"WR"},
+ {n:"Pizza",c:7,g:"linear-gradient(135deg,#7f1d1d,#450a0a)",ini:"PZ"},
+ {n:"Drinks",c:10,g:"linear-gradient(135deg,#155e75,#082f3a)",ini:"DR"},
+ {n:"Desserts",c:6,g:"linear-gradient(135deg,#713f12,#422006)",ini:"DS"}
+];
+var topItems=[
+ {name:"Chicken Shawarma Roll",desc:"Charcoal chicken, garlic sauce, pickles",sold:86,revenue:1247.00,price:16.50,g:"linear-gradient(135deg,#ff7d18,#ff3d00)",ini:"CS"},
+ {name:"Double Decker Burger",desc:"Double beef, cheese, house sauce",sold:74,revenue:1332.00,price:19.00,g:"linear-gradient(135deg,#b45309,#7c2d12)",ini:"DB"},
+ {name:"Chicken Tikka Pizza",desc:"Tikka chicken, capsicum, onion",sold:63,revenue:1386.00,price:22.00,g:"linear-gradient(135deg,#7f1d1d,#991b1b)",ini:"CT"},
+ {name:"Lamb Shawarma Plate",desc:"Lamb, rice, salad, garlic sauce",sold:51,revenue:1224.00,price:24.50,g:"linear-gradient(135deg,#57534e,#292524)",ini:"LS"},
+ {name:"Falafel Wrap",desc:"Falafel, hummus, tabouli",sold:42,revenue:525.00,price:14.50,g:"linear-gradient(135deg,#365314,#1a2e05)",ini:"FW"},
+ {name:"Mixed Grill Platter",desc:"For two — skewers, rice, salads",sold:38,revenue:1444.00,price:38.00,g:"linear-gradient(135deg,#713f12,#422006)",ini:"MG"}
+];
+var dailySales=[812.40,764.90,903.15,688.50,1042.75,1218.60,1285.20];
+
+var state={view:"orders",query:"",orderStatus:"All",resStatus:"All",selected:"CR-1042",cat:"All",openChat:null};
+var money=function(n){return "$"+n.toFixed(2)};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")};
+var initials=function(n){return n.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()};
+function matches(item,statusVal,field){
+  if(statusVal!=="All"&&item[field]!==statusVal)return false;
+  var q=state.query.trim().toLowerCase(); if(!q)return true;
+  return (item.name+" "+item.phone+" "+(item.id||"")).toLowerCase().indexOf(q)!==-1;
+}
+
+/* ---------- stats / badges ---------- */
+function renderStats(){
+  var rev=orders.reduce(function(s,o){return s+o.total},0)+941.35;
+  document.getElementById("stOrders").textContent=orders.length+17;
+  document.getElementById("stRevenue").textContent=money(rev);
+  document.getElementById("stPending").textContent=orders.filter(function(o){return o.status!=="Done"&&o.status!=="Cancelled"}).length;
+  document.getElementById("stAvg").textContent=money(orders.reduce(function(s,o){return s+o.total},0)/orders.length);
+  document.getElementById("navOrdersCount").textContent=orders.length;
+  var n=reservations.filter(function(r){return r.status==="New"}).length;
+  document.getElementById("navResNew").textContent=n?n+" new":"";
+  document.getElementById("navResNew").style.display=n?"":"none";
+  var bb=document.getElementById("bellBadge"); bb.textContent=n; bb.style.display=n?"":"none";
+  document.getElementById("finToday").textContent=money(rev);
+  var week=dailySales.reduce(function(s,v){return s+v},0);
+  document.getElementById("finWeek").textContent=money(week);
+  document.getElementById("dashToday").textContent=money(rev);
+  document.getElementById("dashWeek").textContent=money(week);
+  var top=topItems.slice().sort(function(a,b){return b.revenue-a.revenue})[0];
+  document.getElementById("finTopRev").textContent=money(top.revenue);
+  document.getElementById("finTopName").textContent=top.name;
+}
+
+/* ---------- chips ---------- */
+function buildChips(elId,opts,cur,cb){
+  var box=document.getElementById(elId); box.innerHTML="";
+  opts.forEach(function(o){
+    var b=document.createElement("button"); b.className="chip"; b.textContent=o;
+    b.setAttribute("aria-pressed",cur===o?"true":"false");
+    b.addEventListener("click",function(){cb(o)}); box.appendChild(b);
+  });
+}
+function renderChips(){
+  buildChips("orderChips",["All","New","Confirmed","Preparing","Ready","Done","Cancelled"],state.orderStatus,function(o){state.orderStatus=o;renderChips();renderOrders()});
+  buildChips("resChips",["All","New","Confirmed","Pending","Cancelled"],state.resStatus,function(o){state.resStatus=o;renderChips();renderRes()});
+}
+
+/* ---------- order status workflow : New → Confirmed → Preparing → Ready → Done, plus Cancelled ---------- */
+var FLOW=["New","Confirmed","Preparing","Ready","Done"];
+var NEXT={New:"Confirmed",Confirmed:"Preparing",Preparing:"Ready",Ready:"Done"};
+var NEXT_LABEL={New:"Confirm order",Confirmed:"Start preparing",Preparing:"Mark ready",Ready:"Mark done"};
+function isTerminal(s){return s==="Done"||s==="Cancelled"}
+var MAIL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>';
+function emailedHtml(o){
+  if(o.status!=="Done")return "";
+  return '<div class="emailed-note">'+MAIL_ICON+'<div><b>Customer emailed</b> — order marked done<br><span class="addr">'+esc(o.email)+'</span><br><span class="ses">Sample state — the real Done email will send via Amazon SES once connected</span></div></div>';
+}
+
+/* ---------- orders + inline history ---------- */
+function histHtml(o){
+  if(!o.history.length) return '<div class="history"><h4>Previous orders <span>Sample history</span></h4><p style="margin:6px 0 10px;color:var(--dim);font-size:13px">No previous orders — this is '+esc(o.name.split(" ")[0])+'’s first order in the sample data.</p></div>';
+  var rows=o.history.map(function(h){
+    return '<div class="hist-row"><div class="hist-date"><b>'+h.day+'</b><span>'+h.date+'</span></div><div class="hist-main"><div class="who"><b>'+esc(o.name)+'</b><span class="phone">'+esc(o.phone)+'</span><span class="repeat-tag">Repeat order</span></div><div><b>#'+h.id+'</b> — '+esc(h.items)+' · from Cottage Randwick</div></div><div class="hist-total">'+money(h.total)+'</div></div>';
+  }).join("");
+  return '<div class="history"><h4>Previous orders — '+esc(o.name)+' <span>'+o.history.length+' earlier · sample</span></h4>'+rows+'</div>';
+}
+function orderCard(o){
+  var items=o.items.map(function(it){return '<span class="q">'+it.q+'×</span> '+esc(it.n)}).join(" · ");
+  var printBtn='<button class="btn sec" data-print="'+o.id+'">PDF receipt</button>';
+  var action;
+  if(o.status==="Done") action=printBtn+'<span class="done-note">Completed</span>';
+  else if(o.status==="Cancelled") action=printBtn+'<span class="done-note">Cancelled</span>';
+  else action=printBtn+'<button class="btn danger" data-cancel="'+o.id+'">Cancel</button><button class="btn" data-act="'+o.id+'">'+NEXT_LABEL[o.status]+' →</button>';
+  var sel=state.selected===o.id;
+  return '<article class="card'+(sel?" sel":"")+'" data-sel="'+o.id+'" tabindex="0" role="button" aria-pressed="'+sel+'">'+
+   '<div class="card-top"><div class="card-main"><div class="id-row"><span class="oid">#'+o.id+'</span><span class="time">'+o.time+'</span>'+(sel?'<span class="pill fresh">In cart panel</span>':"")+'</div>'+
+   '<div class="cust">'+esc(o.name)+'<span class="phone">'+esc(o.phone)+'</span></div><div class="items">'+items+'</div></div>'+
+   '<div class="total">'+money(o.total)+'</div></div>'+
+   '<div class="card-foot"><span class="tag">'+o.type+'</span><span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span><span class="grow"></span>'+action+'</div>'+
+   emailedHtml(o)+
+   histHtml(o)+'</article>';
+}
+/* Orders list order: newest first. Orders are sorted by their order time,
+   newest at the top and older ones below, so a newly arriving order always
+   lands at the top of the list. */
+function orderTimeKey(o){
+  var m=/(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(o.time||"");
+  if(!m)return 0;
+  var h=parseInt(m[1],10)%12;
+  if(/pm/i.test(m[3]))h+=12;
+  return h*60+parseInt(m[2],10);
+}
+function renderOrders(){
+  var list=orders.filter(function(o){return matches(o,state.orderStatus,"status")});
+  list=list.slice().sort(function(a,b){return orderTimeKey(b)-orderTimeKey(a)});
+  var el=document.getElementById("ordersList"); el.innerHTML=list.map(orderCard).join("");
+  document.getElementById("ordersEmpty").hidden=list.length>0;
+  el.querySelectorAll("[data-sel]").forEach(function(c){
+    c.addEventListener("click",function(e){ if(e.target.closest("[data-act]")||e.target.closest("[data-cancel]")||e.target.closest("[data-print]"))return; selectOrder(c.getAttribute("data-sel")); });
+    c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();selectOrder(c.getAttribute("data-sel"))} });
+  });
+  el.querySelectorAll("[data-act]").forEach(function(b){
+    b.addEventListener("click",function(e){ e.stopPropagation();
+      var o=orders.find(function(x){return x.id===b.getAttribute("data-act")}); if(!o||!NEXT[o.status])return;
+      o.status=NEXT[o.status]; selectOrder(o.id); renderStats();
+    });
+  });
+  el.querySelectorAll("[data-print]").forEach(function(b){
+    b.addEventListener("click",function(e){ e.stopPropagation(); openPrint(b.getAttribute("data-print")); });
+  });
+  el.querySelectorAll("[data-cancel]").forEach(function(b){
+    b.addEventListener("click",function(e){ e.stopPropagation();
+      var o=orders.find(function(x){return x.id===b.getAttribute("data-cancel")}); if(!o||isTerminal(o.status))return;
+      o.status="Cancelled"; selectOrder(o.id); renderStats();
+    });
+  });
+}
+
+/* ---------- right rail ---------- */
+function selectOrder(id){
+  state.selected=id;
+  var o=orders.find(function(x){return x.id===id}); if(!o)return;
+  document.getElementById("railOrderId").textContent="#"+o.id+" · "+o.time;
+  document.getElementById("rAvatar").textContent=initials(o.name);
+  document.getElementById("rName").textContent=o.name;
+  document.getElementById("rPhone").textContent=o.phone;
+  var tag=document.getElementById("rTag"); tag.textContent=o.tag==="New"?"New customer":"Returning customer"; tag.className="pill "+(o.tag==="New"?"fresh":"confirmed");
+  document.getElementById("rTotalOrders").textContent=o.lifetimeOrders+(o.lifetimeOrders===1?" order":" orders");
+  document.getElementById("rSpent").textContent=money(o.lifetimeSpent);
+  document.getElementById("rType").textContent=o.type;
+  document.getElementById("rAddrTitle").textContent=o.type==="Delivery"?"Deliver to":o.type==="Pickup"?"Pickup":"Dine-in";
+  document.getElementById("rAddr").textContent=o.address;
+  document.getElementById("rAddrNote").textContent=o.addrNote;
+  document.getElementById("rStatus").innerHTML='<span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span>';
+  var sub=0;
+  document.getElementById("rCart").innerHTML=o.items.map(function(it){
+    var p=(PRICES[it.n]||0)*it.q; sub+=p;
+    return '<div class="cart-line"><span class="qn">'+it.q+'×</span><span class="nm">'+esc(it.n)+'<br><span style="color:var(--faint);font-size:12px">'+money(PRICES[it.n]||0)+' each</span></span><span class="pr">'+money(p)+'</span></div>';
+  }).join("");
+  document.getElementById("rTotals").innerHTML=
+    '<div class="tot-row"><span>Subtotal</span><span>'+money(sub)+'</span></div>'+
+    '<div class="tot-row"><span>'+(o.type==="Delivery"?"Delivery fee":"Delivery fee")+'</span><span>'+(o.fee?money(o.fee):"Free")+'</span></div>'+
+    '<div class="tot-row grand"><span>Total</span><span>'+money(o.total)+'</span></div>';
+  var act=document.getElementById("rAction"),cx=document.getElementById("rCancel");
+  if(o.status==="Done"){act.textContent="Order completed";act.disabled=true;act.style.opacity=.55;cx.hidden=true}
+  else if(o.status==="Cancelled"){act.textContent="Order cancelled";act.disabled=true;act.style.opacity=.55;cx.hidden=true}
+  else{act.disabled=false;act.style.opacity=1;act.textContent=NEXT_LABEL[o.status]+" →";cx.hidden=false}
+  document.getElementById("rEmailed").innerHTML=emailedHtml(o);
+  document.getElementById("rHistCount").textContent=o.history.length?o.history.length+" earlier orders":"None yet";
+  document.getElementById("rHistIntro").textContent=o.history.length?("What "+o.name.split(" ")[0]+" ordered before — day by day, from the sample history."):"This customer has no earlier orders in the sample data.";
+  document.getElementById("rTimeline").innerHTML=o.history.length?o.history.map(function(h){
+    return '<div class="tl-item"><b>'+h.day+' · '+h.date+' <span>'+money(h.total)+'</span></b><p style="margin-top:4px"><span class="repeat-tag">Repeat order</span></p><p><b style="display:inline;font-size:12.5px;color:var(--text)">'+esc(o.name)+'</b> · '+esc(o.phone)+'</p><p><b style="display:inline;font-size:12.5px;color:var(--text)">#'+h.id+'</b> — '+esc(h.items)+' · from Cottage Randwick</p></div>';
+  }).join(""):'<p style="color:var(--faint);font-size:13px;margin:0">First order — no history to show.</p>';
+  renderOrders();
+}
+document.getElementById("rAction").addEventListener("click",function(){
+  var o=orders.find(function(x){return x.id===state.selected}); if(!o||!NEXT[o.status])return;
+  o.status=NEXT[o.status]; renderStats(); selectOrder(o.id);
+});
+document.getElementById("rCancel").addEventListener("click",function(){
+  var o=orders.find(function(x){return x.id===state.selected}); if(!o||isTerminal(o.status))return;
+  o.status="Cancelled"; renderStats(); selectOrder(o.id);
+});
+
+/* ---------- order receipt (preview + PDF download) ---------- */
+var receiptOrderId=null;
+function openPrint(id){
+  var o=orders.find(function(x){return x.id===id}); if(!o)return;
+  receiptOrderId=id;
+  var sub=0;
+  var rows=o.items.map(function(it){
+    var unit=PRICES[it.n]||0, line=unit*it.q; sub+=line;
+    return '<tr><td>'+it.q+' ×</td><td>'+esc(it.n)+'</td><td class="num">'+money(unit)+'</td><td class="num">'+money(line)+'</td></tr>';
+  }).join("");
+  var todayStr=new Date().toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("printSheet").innerHTML=
+   '<div class="r-head"><div class="r-mark">Cottage Randwick</div><p>Restaurant · Randwick NSW — Order Receipt</p><span class="r-sample">SAMPLE — UI PREVIEW</span></div>'+
+   '<div class="r-meta"><span>Order <b>#'+o.id+'</b></span><span>'+todayStr+'</span></div>'+
+   '<div class="r-meta"><span>Placed: '+esc(o.time)+'</span><span>Type: <b>'+o.type+'</b> · Status: <b>'+o.status+'</b></span></div>'+
+   '<div class="r-sec"><h4>Customer</h4><div><b>'+esc(o.name)+'</b> · '+esc(o.phone)+'</div><div style="color:#555;font-size:13px">'+esc(o.address)+'</div>'+(o.addrNote?'<div style="color:#777;font-size:12.5px">'+esc(o.addrNote)+'</div>':"")+'</div>'+
+   '<div class="r-sec"><h4>Items</h4><table><thead><tr><th>Qty</th><th>Item</th><th class="num">Unit</th><th class="num">Amount</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="r-sec"><div class="r-tot"><span>Subtotal</span><span>'+money(sub)+'</span></div>'+
+   '<div class="r-tot"><span>Delivery fee</span><span>'+(o.fee?money(o.fee):"Free")+'</span></div>'+
+   '<div class="r-tot grand"><span>Total</span><span>'+money(o.total)+'</span></div></div>'+
+   '<p class="r-foot">Thank you for ordering from Cottage Randwick.<br>Sample receipt from the admin UI preview — not a real tax invoice.</p>';
+  document.getElementById("printOverlay").hidden=false;
+  window.scrollTo({top:0});
+}
+function closePrint(){document.getElementById("printOverlay").hidden=true}
+document.getElementById("closePrintBtn").addEventListener("click",closePrint);
+document.getElementById("printOverlay").addEventListener("click",function(e){if(e.target===this)closePrint()});
+/* ---------- tiny PDF writer (generated in the browser, downloaded as a file) ---------- */
+function pdfEsc(s){return String(s).replace(/[^\x20-\x7E]/g,"-").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+function makePdf(title,lines){
+  var perPage=46,pages=[],i;
+  for(i=0;i<lines.length;i+=perPage)pages.push(lines.slice(i,i+perPage));
+  if(!pages.length)pages=[[]];
+  var pageIds=[],contentIds=[],nextId=5,objs=[];
+  pages.forEach(function(){pageIds.push(nextId++);contentIds.push(nextId++)});
+  objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2]="<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R"}).join(" ")+"] /Count "+pages.length+" >>";
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  pages.forEach(function(ls,pi){
+    objs[pageIds[pi]]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+contentIds[pi]+" 0 R >>";
+    var c="BT /F2 17 Tf 56 786 Td ("+pdfEsc(title)+") Tj ET\nBT /F1 10.5 Tf 56 760 Td 15 TL ";
+    ls.forEach(function(ln){c+="("+pdfEsc(ln)+") Tj T* "});
+    c+="ET";
+    objs[contentIds[pi]]="<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream";
+  });
+  var out="%PDF-1.4\n",offsets=[0],id;
+  for(id=1;id<objs.length;id++){if(!objs[id])continue;offsets[id]=out.length;out+=id+" 0 obj\n"+objs[id]+"\nendobj\n"}
+  var xrefPos=out.length;
+  out+="xref\n0 "+objs.length+"\n0000000000 65535 f \n";
+  for(var j=1;j<objs.length;j++)out+=("0000000000"+(offsets[j]||0)).slice(-10)+" 00000 n \n";
+  out+="trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+  return out;
+}
+function downloadPdf(filename,title,lines){
+  var blob=new Blob([makePdf(title,lines)],{type:"application/pdf"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},500);
+}
+function receiptLines(o){
+  var sub=0,lines=[
+   "Restaurant - Randwick NSW - Order Receipt","SAMPLE - UI PREVIEW","",
+   "Order #"+o.id,
+   "Date: "+new Date().toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),
+   "Placed: "+o.time,"Type: "+o.type+"    Status: "+o.status,"",
+   "Customer: "+o.name,"Phone: "+o.phone,"Address: "+o.address,"","Items:","------------------------------------------"];
+  o.items.forEach(function(it){var unit=PRICES[it.n]||0,line=unit*it.q;sub+=line;lines.push(it.q+" x "+it.n+"  @ "+money(unit)+"  = "+money(line))});
+  lines.push("------------------------------------------","Subtotal: "+money(sub),"Delivery fee: "+(o.fee?money(o.fee):"Free"),"TOTAL: "+money(o.total),"","Thank you for ordering from Cottage Randwick.","Sample receipt - not a real tax invoice.");
+  return lines;
+}
+document.getElementById("doPdfBtn").addEventListener("click",function(){
+  var o=orders.find(function(x){return x.id===receiptOrderId}); if(!o)return;
+  downloadPdf("cottage-randwick-receipt-"+o.id+".pdf","Cottage Randwick",receiptLines(o));
+});
+
+/* ---------- sales report : daily / weekly / monthly / yearly / custom ---------- */
+var reportPeriod="daily";
+var currentReport={label:"",list:[],revenue:0,count:0};
+var REP_TIMES=["10:45 AM","11:20 AM","11:55 AM","12:15 PM","12:40 PM","1:10 PM","5:50 PM","6:25 PM","7:05 PM","7:40 PM"];
+var REP_POOL=[
+ {name:"Sarah Mitchell",phone:"0412 884 210",type:"Delivery",items:"1x Lamb Shawarma Wrap, 1x Fattoush Salad, 2x Soft Drink",total:43.00},
+ {name:"James O'Brien",phone:"0433 517 902",type:"Pickup",items:"1x Beef Burger, 1x Chips, 1x Soft Drink",total:31.00},
+ {name:"Ayesha Khan",phone:"0405 229 614",type:"Delivery",items:"2x Lamb Shawarma Wrap, 1x Falafel Salad",total:53.90},
+ {name:"Michael Ross",phone:"0418 640 275",type:"Delivery",items:"2x Beef Shawarma Wrap, 1x Loaded Fries",total:47.00},
+ {name:"Daniel Nguyen",phone:"0421 760 388",type:"Dine-In",items:"1x Mixed Grill Platter, 1x Fattoush Salad",total:52.50},
+ {name:"Priya Sharma",phone:"0439 812 540",type:"Dine-In",items:"1x Vegetarian Mezze Plate, 1x Baklava (4 pc)",total:38.75},
+ {name:"Emily Carter",phone:"0455 093 127",type:"Pickup",items:"1x Chicken Shawarma Wrap, 1x Chips",total:24.50},
+ {name:"Zara Ahmed",phone:"0413 902 486",type:"Dine-In",items:"1x Chicken Shawarma Plate, 1x Mint Lemonade",total:32.00}
+];
+function isoOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function fmtLong(d){return d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function fmtShort(d){return d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})}
+function dayOrders(d){
+  var iso=isoOf(d),todayIso=isoOf(new Date());
+  var dl=d.toLocaleDateString("en-AU",{day:"numeric",month:"short"});
+  if(iso===todayIso)return orders.map(function(o){return {id:o.id,dateLabel:dl,time:o.time.replace(" · Today",""),name:o.name,phone:o.phone,type:o.type,status:o.status,total:o.total,items:o.items.map(function(it){return it.q+"x "+it.n}).join(", ")}});
+  var off=Math.round((new Date(todayIso+"T12:00:00")-new Date(iso+"T12:00:00"))/86400000);
+  if(off<1)return [];
+  var count=3+(off*7)%6,out=[];
+  for(var i=0;i<count;i++){
+    var t=REP_POOL[(off*3+i*2)%REP_POOL.length];
+    out.push({id:"CR-"+(2000+off*20+i),dateLabel:dl,time:REP_TIMES[(off+i)%REP_TIMES.length],name:t.name,phone:t.phone,type:t.type,status:(i===count-1&&off%3===0)?"Cancelled":"Done",total:t.total,items:t.items});
+  }
+  return out;
+}
+function periodRange(){
+  var now=new Date(),start,end,label,v,d;
+  if(reportPeriod==="weekly"){
+    v=document.getElementById("reportWeekDate").value||isoOf(now);
+    d=new Date(v+"T12:00:00");var dow=(d.getDay()+6)%7;
+    start=new Date(d);start.setDate(d.getDate()-dow);
+    end=new Date(start);end.setDate(start.getDate()+6);
+    label="Weekly - "+fmtShort(start)+" to "+fmtShort(end);
+  }else if(reportPeriod==="monthly"){
+    v=document.getElementById("reportMonth").value||isoOf(now).slice(0,7);
+    var y=+v.slice(0,4),m=+v.slice(5,7);
+    start=new Date(y,m-1,1);end=new Date(y,m,0);
+    label="Monthly - "+start.toLocaleDateString("en-AU",{month:"long",year:"numeric"});
+  }else if(reportPeriod==="yearly"){
+    var yy=parseInt(document.getElementById("reportYear").value,10)||now.getFullYear();
+    start=new Date(yy,0,1);end=new Date(yy,11,31);label="Yearly - "+yy;
+  }else if(reportPeriod==="custom"){
+    var f=document.getElementById("reportFrom").value||isoOf(now),t=document.getElementById("reportTo").value||isoOf(now);
+    start=new Date(f+"T12:00:00");end=new Date(t+"T12:00:00");
+    if(end<start){var tmp=start;start=end;end=tmp}
+    label="Custom - "+fmtShort(start)+" to "+fmtShort(end);
+  }else{
+    v=document.getElementById("reportDate").value||isoOf(now);
+    start=end=new Date(v+"T12:00:00");label="Daily - "+fmtLong(start);
+  }
+  return {start:start,end:end,label:label};
+}
+function renderReport(){
+  var rd=document.getElementById("reportDate");if(!rd.value)rd.value=isoOf(new Date());
+  var rw=document.getElementById("reportWeekDate");if(!rw.value)rw.value=isoOf(new Date());
+  var rm=document.getElementById("reportMonth");if(!rm.value)rm.value=isoOf(new Date()).slice(0,7);
+  var ry=document.getElementById("reportYear");if(!ry.value)ry.value=new Date().getFullYear();
+  var rf=document.getElementById("reportFrom");if(!rf.value){var f7=new Date();f7.setDate(f7.getDate()-6);rf.value=isoOf(f7)}
+  var rt=document.getElementById("reportTo");if(!rt.value)rt.value=isoOf(new Date());
+  var r=periodRange(),list=[],d=new Date(r.start),guard=0;
+  while(d<=r.end&&guard<400){list=list.concat(dayOrders(d));d.setDate(d.getDate()+1);guard++}
+  var active=list.filter(function(o){return o.status!=="Cancelled"});
+  var rev=active.reduce(function(s,o){return s+o.total},0);
+  currentReport={label:r.label,list:list,revenue:rev,count:list.length};
+  document.getElementById("reportPeriodLabel").textContent=r.label+" · Sample data";
+  document.getElementById("repCount").textContent=list.length;
+  document.getElementById("repRevenue").textContent=money(rev);
+  document.getElementById("repAvg").textContent=active.length?money(rev/active.length):money(0);
+  document.getElementById("reportRows").innerHTML=list.map(function(o){
+    return '<tr><td><b>#'+o.id+'</b></td><td>'+o.dateLabel+' · '+o.time+'</td><td>'+esc(o.name)+'<br><span style="color:var(--faint);font-size:12px">'+esc(o.phone)+'</span></td><td>'+o.type+'</td><td><span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span></td><td style="text-align:right;font-weight:800">'+money(o.total)+'</td></tr>';
+  }).join("");
+  document.getElementById("reportEmpty").hidden=list.length>0;
+  document.getElementById("reportTableWrap").style.display=list.length?"":"none";
+}
+function syncPeriodInputs(){
+  document.getElementById("grpDaily").hidden=reportPeriod!=="daily";
+  document.getElementById("grpWeekly").hidden=reportPeriod!=="weekly";
+  document.getElementById("grpMonthly").hidden=reportPeriod!=="monthly";
+  document.getElementById("grpYearly").hidden=reportPeriod!=="yearly";
+  document.getElementById("grpCustom").style.display=reportPeriod==="custom"?"flex":"none";
+  document.querySelectorAll("#reportPeriodChips [data-period]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-period")===reportPeriod?"true":"false")});
+}
+document.querySelectorAll("#reportPeriodChips [data-period]").forEach(function(b){
+  b.addEventListener("click",function(){reportPeriod=b.getAttribute("data-period");syncPeriodInputs();renderReport()});
+});
+["reportDate","reportWeekDate","reportMonth","reportYear","reportFrom","reportTo"].forEach(function(id){
+  document.getElementById(id).addEventListener("change",renderReport);
+});
+document.getElementById("reportPdfBtn").addEventListener("click",function(){
+  var lines=["Sales Report","SAMPLE DATA - UI PREVIEW","","Period: "+currentReport.label,"Total orders: "+currentReport.count,"Total revenue: "+money(currentReport.revenue)+" (excludes cancelled)","","Order list:","------------------------------------------"];
+  if(!currentReport.list.length)lines.push("No orders in this period.");
+  currentReport.list.forEach(function(o){
+    lines.push("#"+o.id+"  "+o.dateLabel+" "+o.time+"  "+o.name+" ("+o.phone+")");
+    lines.push("   "+o.type+" - "+o.status+" - "+money(o.total));
+    lines.push("   "+o.items);lines.push("");
+  });
+  lines.push("------------------------------------------","End of report - Cottage Randwick (sample data only).");
+  downloadPdf("cottage-randwick-sales-report.pdf","Cottage Randwick",lines);
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closePrint()});
+document.getElementById("rPrint").addEventListener("click",function(){openPrint(state.selected)});
+document.getElementById("printSelectedBtn").addEventListener("click",function(){openPrint(state.selected)});
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){
+  document.getElementById("cats").innerHTML=categories.map(function(c){
+    return '<button class="cat" aria-pressed="'+(state.cat===c.n)+'" data-cat="'+c.n+'"><span class="thumb" style="background:'+c.g+'">'+c.ini+'</span><span><b>'+c.n+'</b><span>'+c.c+' sample items</span></span></button>';
+  }).join("");
+  document.querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){state.cat=state.cat===b.getAttribute("data-cat")?"All":b.getAttribute("data-cat");renderDashboard()})});
+  var max=Math.max.apply(null,topItems.map(function(t){return t.sold}));
+  document.getElementById("dishes").innerHTML=topItems.map(function(t){
+    return '<div class="dish"><div class="dish-img" style="background:'+t.g+'">'+t.ini+'</div><div style="flex:1;min-width:0"><b>'+esc(t.name)+'</b><p>'+esc(t.desc)+'</p><span class="price">'+money(t.price)+'</span> <span class="soldtag">· '+t.sold+' sold · '+money(t.revenue)+'</span><div class="share"><i style="width:'+Math.round(t.sold/max*100)+'%"></i></div></div></div>';
+  }).join("");
+  var W=560,base=198,maxH=148,mx=Math.max.apply(null,dailySales),slot=W/dailySales.length,barW=46;
+  var p=['<svg viewBox="0 0 '+W+' 232" style="display:block;width:100%;height:auto" role="img" aria-label="Sample daily sales chart"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7d18"/><stop offset="100%" stop-color="#ff3d00"/></linearGradient></defs><line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="#2c2c31"/>'];
+  dailySales.forEach(function(v,i){
+    var h=Math.max(6,Math.round(v/mx*maxH)),x=Math.round(slot*i+(slot-barW)/2),y=base-h;
+    var d=new Date(); d.setDate(d.getDate()-(dailySales.length-1-i)); var today=i===dailySales.length-1;
+    var lab=today?"Today":d.toLocaleDateString("en-AU",{weekday:"short"});
+    p.push('<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+h+'" rx="6" fill="'+(today?"url(#bg1)":"rgba(255,125,24,.45)")+'"/>');
+    p.push('<text x="'+(x+barW/2)+'" y="'+(y-8)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="'+(today?"#f5f2ed":"#a8a29a")+'" font-family="Manrope,sans-serif">$'+Math.round(v)+'</text>');
+    p.push('<text x="'+(x+barW/2)+'" y="'+(base+22)+'" text-anchor="middle" font-size="12.5" font-weight="'+(today?"800":"600")+'" fill="'+(today?"#ffb27a":"#74706a")+'" font-family="Manrope,sans-serif">'+lab+'</text>');
+  });
+  p.push("</svg>"); document.getElementById("salesChart").innerHTML=p.join("");
+}
+
+/* ---------- reservations ---------- */
+var openRes=null;
+function renderRes(){
+  var list=reservations.filter(function(r){return matches(r,state.resStatus,"status")});
+  list=list.slice().sort(function(a,b){return (a.status==="New"?0:1)-(b.status==="New"?0:1)});
+  document.getElementById("resList").innerHTML=list.map(function(r){
+    var pill=r.status==="New"?'<span class="pill fresh">New</span>':'<span class="pill '+r.status.toLowerCase()+'">'+r.status+'</span>';
+    return '<button class="card" data-res="'+r.id+'"><span class="card-top"><span class="card-main"><span class="id-row"><span class="oid">#'+r.id+'</span><span class="time">'+r.date+' · '+r.time+'</span></span><span class="cust" style="display:block">'+esc(r.name)+'<span class="phone">'+esc(r.phone)+'</span></span><span class="items"><span class="q">'+r.guests+' guests</span> · '+r.table+'</span></span>'+pill+'</span></button>';
+  }).join("");
+  document.getElementById("resEmpty").hidden=list.length>0;
+  document.querySelectorAll("[data-res]").forEach(function(c){c.addEventListener("click",function(){openResDetail(c.getAttribute("data-res"))})});
+}
+function openResDetail(id){
+  var r=reservations.find(function(x){return x.id===id}); if(!r)return; openRes=id;
+  document.getElementById("mName").textContent=r.name;
+  document.getElementById("mSub").textContent="Reservation #"+r.id+" · Sample data";
+  var st=document.getElementById("mStatus"); st.className="pill "+(r.status==="New"?"fresh":r.status.toLowerCase()); st.textContent=r.status;
+  document.getElementById("mDate").textContent=r.date; document.getElementById("mTime").textContent=r.time;
+  document.getElementById("mGuests").textContent=r.guests+" people"; document.getElementById("mTable").textContent=r.table;
+  document.getElementById("mPhone").textContent=r.phone; document.getElementById("mEmail").textContent=r.email;
+  document.getElementById("mNoteWrap").hidden=!r.note; document.getElementById("mNote").textContent=r.note||"";
+  document.getElementById("mActions").hidden=r.status==="Confirmed"||r.status==="Cancelled";
+  document.getElementById("resModal").hidden=false;
+}
+function closeModal(){document.getElementById("resModal").hidden=true;openRes=null}
+document.getElementById("mClose").addEventListener("click",closeModal);
+document.getElementById("resModal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+function setRes(s){var r=reservations.find(function(x){return x.id===openRes});if(!r)return;r.status=s;closeModal();renderStats();renderRes()}
+document.getElementById("mConfirm").addEventListener("click",function(){setRes("Confirmed")});
+document.getElementById("mCancel").addEventListener("click",function(){setRes("Cancelled")});
+
+/* ---------- messages / chats ---------- */
+function renderMsgBadge(){
+  var total=chats.reduce(function(s,c){return s+c.unread},0);
+  var el=document.getElementById("navMsgUnread");
+  el.textContent=total?total+" new":"";
+  el.style.display=total?"":"none";
+}
+function chatMatches(c){
+  var q=state.query.trim().toLowerCase(); if(!q)return true;
+  return (c.name+" "+c.phone+" "+c.id).toLowerCase().indexOf(q)!==-1;
+}
+/* Chat list order: newest first. Chats with a new (unread) customer message
+   sit at the top; everything is then ordered by the time of the chat's
+   latest message, so a chat jumps to the top the moment a new message
+   lands in it, and older chats sink below. */
+function chatTimeKey(c){
+  var last=c.messages[c.messages.length-1];
+  var t=(last&&last.time)||c.lastTime||"";
+  if(/yesterday/i.test(t))return -1; /* any of today's times outrank yesterday */
+  var m=/(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(t);
+  if(!m)return 0;
+  var h=parseInt(m[1],10)%12;
+  if(/pm/i.test(m[3]))h+=12;
+  return h*60+parseInt(m[2],10);
+}
+function renderChats(){
+  var list=chats.filter(chatMatches);
+  list=list.slice().sort(function(a,b){
+    var ua=a.unread>0?1:0, ub=b.unread>0?1:0;
+    if(ua!==ub)return ub-ua; /* new messages first */
+    return chatTimeKey(b)-chatTimeKey(a); /* then latest message first */
+  });
+  document.getElementById("chatList").innerHTML=list.map(function(c){
+    var last=c.messages[c.messages.length-1];
+    var preview=last?((last.from==="admin"?"You: ":"")+last.text):"";
+    return '<button class="chat-row'+(c.unread?" unread":"")+'" data-chat="'+c.id+'">'+
+     '<span class="avatar">'+initials(c.name)+'</span>'+
+     '<span class="chat-main"><span class="chat-top"><b>'+esc(c.name)+'</b><span class="ctime">'+c.lastTime+'</span></span>'+
+     '<span class="chat-sub"><span class="phone">'+esc(c.phone)+'</span><span class="tag">Sample</span></span>'+
+     '<span class="chat-preview">'+esc(preview)+'</span></span>'+
+     (c.unread?'<span class="unread-badge" aria-label="'+c.unread+' unread messages">'+c.unread+'</span>':"")+
+     '</button>';
+  }).join("");
+  document.getElementById("chatEmpty").hidden=list.length>0;
+  var un=chats.reduce(function(s,c){return s+c.unread},0);
+  document.getElementById("chatListMeta").textContent=un?un+" unread · Sample chats":"Sample chats";
+  document.querySelectorAll("[data-chat]").forEach(function(b){b.addEventListener("click",function(){openChat(b.getAttribute("data-chat"))})});
+  renderMsgBadge();
+}
+function renderThread(){
+  var c=chats.find(function(x){return x.id===state.openChat}); if(!c)return;
+  document.getElementById("tAvatar").textContent=initials(c.name);
+  document.getElementById("tName").textContent=c.name;
+  document.getElementById("tPhone").textContent=c.phone+" · Sample chat";
+  var body=document.getElementById("tBody");
+  body.innerHTML=c.messages.map(function(m){
+    return '<div class="bubble '+(m.from==="admin"?"admin":"cust")+'">'+esc(m.text)+'<span class="btime">'+(m.from==="admin"?"Admin · ":"")+m.time+'</span></div>';
+  }).join("");
+  body.scrollTop=body.scrollHeight;
+}
+function openChat(id){
+  var c=chats.find(function(x){return x.id===id}); if(!c)return;
+  state.openChat=id; c.unread=0;
+  document.getElementById("chatListWrap").hidden=true;
+  document.getElementById("chatThreadWrap").hidden=false;
+  renderThread(); renderChats();
+  document.getElementById("replyInput").focus();
+}
+function closeChat(){
+  state.openChat=null;
+  document.getElementById("chatThreadWrap").hidden=true;
+  document.getElementById("chatListWrap").hidden=false;
+  renderChats();
+}
+document.getElementById("chatBack").addEventListener("click",closeChat);
+document.getElementById("replyForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var inp=document.getElementById("replyInput");
+  var text=inp.value.trim(); if(!text||!state.openChat)return;
+  var c=chats.find(function(x){return x.id===state.openChat}); if(!c)return;
+  var t=new Date().toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"});
+  c.messages.push({from:"admin",text:text,time:t});
+  c.lastTime=t;
+  inp.value="";
+  renderThread(); renderChats();
+  inp.focus();
+});
+
+/* ---------- finance ---------- */
+function renderFinance(){
+  document.getElementById("finRows").innerHTML=orders.map(function(o){
+    return '<tr><td><b>#'+o.id+'</b></td><td>'+esc(o.name)+'</td><td>'+o.type+'</td><td><span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span></td><td style="text-align:right;font-weight:800">'+money(o.total)+'</td></tr>';
+  }).join("");
+  var max=Math.max.apply(null,topItems.map(function(t){return t.sold}));
+  document.getElementById("finTopItems").innerHTML=topItems.map(function(t,i){
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--line-soft)"><div style="display:flex;gap:10px;align-items:baseline"><span style="font-weight:800;color:#ffb27a">'+(i+1)+'.</span><span style="flex:1;font-weight:700">'+esc(t.name)+'</span><span style="font-weight:800">'+t.sold+' sold</span><span style="color:var(--dim)">'+money(t.revenue)+'</span></div><div class="share"><i style="width:'+Math.round(t.sold/max*100)+'%"></i></div></div>';
+  }).join("");
+  syncPeriodInputs(); renderReport();
+}
+
+/* ---------- navigation : Orders is the default / first view ---------- */
+var titles={orders:"Orders",dashboard:"Dashboard",reservations:"Reservations",finance:"Finance",messages:"Messages"};
+function setView(v){
+  state.view=v;
+  ["orders","dashboard","reservations","finance","messages"].forEach(function(k){
+    document.getElementById("view-"+k).hidden=k!==v;
+    document.querySelector('[data-nav="'+k+'"]').setAttribute("aria-selected",k===v?"true":"false");
+  });
+  document.getElementById("pageTitle").textContent=titles[v];
+  if(v==="dashboard")renderDashboard();
+  if(v==="finance")renderFinance();
+  if(v==="reservations")renderRes();
+  if(v==="messages")renderChats();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){setView(b.getAttribute("data-nav"))})});
+document.getElementById("bellBtn").addEventListener("click",function(){setView("reservations")});
+document.getElementById("searchInput").addEventListener("input",function(e){
+  state.query=e.target.value;
+  if(state.view==="orders")renderOrders();
+  if(state.view==="reservations")renderRes();
+  if(state.view==="messages"&&!state.openChat)renderChats();
+});
+
+var now=new Date();
+document.getElementById("dateLine").textContent=now.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · Sample lunch service";
+
+renderStats(); renderChips(); renderDashboard(); renderFinance(); renderRes(); renderChats();
+selectOrder(state.selected); /* loads CR-1042 into delivery + cart + previous-orders rail */
+setView("orders"); /* Orders first */
+
+/* ---------- login gate : in-memory only for this session, no storage ----------
+   The password itself is never stored in this page — only its SHA-256 hash is
+   kept here and the entered password is hashed in the browser and compared.
+   This is a preview gate for sample data; real protection needs server-side
+   sign-in on a server-backed build. */
+var ADMIN_USER_ID="admin";
+var ADMIN_PASS_HASH="9ecd06896ba3743eecbb6158d028ccddfb5ee590f9fe0cc1e0cab4b8d8c2bcb0";
+function sha256Hex(text){
+  var enc=new TextEncoder().encode(text);
+  return crypto.subtle.digest("SHA-256",enc).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2)}).join("");
+  });
+}
+var loginGate=document.getElementById("loginGate");
+var appShell=document.getElementById("appShell");
+var loginForm=document.getElementById("loginForm");
+var loginUser=document.getElementById("loginUser");
+var loginPass=document.getElementById("loginPass");
+var loginError=document.getElementById("loginError");
+var togglePass=document.getElementById("togglePass");
+togglePass.addEventListener("click",function(){
+  var show=loginPass.type==="password";
+  loginPass.type=show?"text":"password";
+  togglePass.setAttribute("aria-label",show?"Hide password":"Show password");
+  loginPass.focus();
+});
+loginForm.addEventListener("submit",function(e){
+  e.preventDefault();
+  var uid=loginUser.value.trim().toLowerCase();
+  var pwd=loginPass.value;
+  if(uid!==ADMIN_USER_ID||!window.crypto||!crypto.subtle){
+    loginError.classList.add("show"); loginPass.value=""; loginPass.focus(); return;
+  }
+  sha256Hex(pwd).then(function(h){
+    if(h===ADMIN_PASS_HASH){
+      loginError.classList.remove("show");
+      loginPass.value="";
+      loginGate.hidden=true;
+      appShell.hidden=false;
+      window.scrollTo({top:0});
+    }else{
+      loginError.classList.add("show");
+      loginPass.value="";
+      loginPass.focus();
+    }
+  });
+});
+[loginUser,loginPass].forEach(function(inp){
+  inp.addEventListener("input",function(){loginError.classList.remove("show")});
+});
+document.getElementById("logoutBtn").addEventListener("click",function(){
+  appShell.hidden=true;
+  loginGate.hidden=false;
+  loginPass.value="";
+  loginPass.type="password";
+  loginError.classList.remove("show");
+  loginUser.focus();
+  window.scrollTo({top:0});
+});
+</script>
+</body>
+</html>
