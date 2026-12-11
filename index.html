@@ -226,6 +226,10 @@ tr:last-child td{border-bottom:0}
 
 /* login gate */
 .login-gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.boot-splash{position:fixed;inset:0;z-index:101;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.boot-splash .mark{width:56px;height:56px;font-size:22px}
+.boot-splash b{font-size:19px}
+.boot-splash p{margin:0;color:var(--dim);font-size:13.5px}
 .login-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 26px 24px}
 .login-brand{display:flex;gap:12px;align-items:center;margin-bottom:6px}
 .login-brand .mark{width:48px;height:48px;font-size:19px}
@@ -287,7 +291,7 @@ tr:last-child td{border-bottom:0}
 .receipt .r-foot{text-align:center;color:#888;font-size:12px;margin-top:16px;border-top:1px dashed #bbb;padding-top:12px}
 @media print{
   body{background:#fff!important;padding:0!important}
-  .shell,.login-gate,.overlay,.print-bar{display:none!important}
+  .shell,.login-gate,.boot-splash,.overlay,.print-bar{display:none!important}
   .print-overlay{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
   .receipt{max-width:none!important;border-radius:0!important;padding:6mm!important}
 }
@@ -340,8 +344,15 @@ input,select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
+<!-- ================= BOOT SPLASH (saved login check; never flash the login page) ================= -->
+<div class="boot-splash" id="bootSplash">
+  <div class="mark">CR</div>
+  <b>Cottage Randwick</b>
+  <p>Opening your admin panel…</p>
+</div>
+
 <!-- ================= LOGIN GATE ================= -->
-<div class="login-gate" id="loginGate">
+<div class="login-gate" id="loginGate" hidden>
   <form class="login-card" id="loginForm" novalidate>
     <div class="login-brand">
       <div class="mark">CR</div>
@@ -1546,7 +1557,9 @@ function readSavedToken(){
 function readSavedPin(){
   try{return localStorage.getItem(PIN_KEY)||null;}catch(e){return null;}
 }
+function hideSplash(){var s=document.getElementById("bootSplash");if(s)s.hidden=true;}
 async function openApp(){
+  hideSplash();
   loginError.classList.remove("show");
   loginPass.value="";
   loginGate.hidden=true;
@@ -1569,9 +1582,13 @@ async function trySavedSession(){
     }catch(e){
       if(e&&e.status===404){/* old Worker without session endpoints — fall through to PIN fallback */}
       else if(e&&e.status===401){clearSavedAuth();sessionToken=null;}
-      /* Network error (no status): keep the saved token. A failed
-         connection must not wipe a valid Remember-me session — the
-         admin just signs in again and the token is still there. */
+      else{
+        /* Network error (no status): the saved login is probably still
+           valid — open the panel instead of dumping the admin back on
+           the login page. If the token really is dead, the data load
+           returns 401 and the gate comes back. */
+        await openApp();return;
+      }
     }
   }
   var pin=readSavedPin();
@@ -1582,6 +1599,7 @@ async function trySavedSession(){
       if(o&&o.ok){await openApp();return;}
     }catch(e){adminPin=null;if(e&&e.status===401)clearSavedAuth();}
   }
+  hideSplash();
   loginGate.hidden=false; appShell.hidden=true;
 }
 loginForm.addEventListener("submit",async function(e){
