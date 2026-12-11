@@ -581,10 +581,13 @@ input,select,textarea{font-size:16px!important}
         <div class="stat"><div class="lab">Orders this week</div><div class="val" id="finWeekOrders">–</div><div class="sub">Live orders</div></div>
       </div>
       <div class="panel-card" style="margin-bottom:12px">
-        <h3>Daily sales report</h3>
-        <p class="hint">Choose a period — daily, weekly, monthly, yearly or a custom From–To range — to see its complete live record: total orders, total revenue and the full order list with amounts. Then download it as a PDF report for the owner's records.</p>
+        <h3>Sales report</h3>
+        <p class="hint">Choose a period — daily, last 7 / 14 / 30 days, weekly, monthly, yearly or a custom From–To range — to see its complete live record: total orders, total revenue, a day-by-day breakdown and the full order list with amounts. Then download it as a complete PDF report for the owner's records.</p>
         <div class="chips" id="reportPeriodChips" style="margin:0 0 14px">
           <button class="chip" type="button" data-period="daily" aria-pressed="true">Daily</button>
+          <button class="chip" type="button" data-period="last7" aria-pressed="false">Last 7 days</button>
+          <button class="chip" type="button" data-period="last14" aria-pressed="false">Last 14 days</button>
+          <button class="chip" type="button" data-period="last30" aria-pressed="false">Last 30 days</button>
           <button class="chip" type="button" data-period="weekly" aria-pressed="false">Weekly</button>
           <button class="chip" type="button" data-period="monthly" aria-pressed="false">Monthly</button>
           <button class="chip" type="button" data-period="yearly" aria-pressed="false">Yearly</button>
@@ -615,9 +618,13 @@ input,select,textarea{font-size:16px!important}
         </div>
         <p style="margin:0 0 14px;font-size:13px;color:var(--dim)">Period: <b id="reportPeriodLabel" style="color:var(--text)">—</b></p>
         <div class="stats" style="margin:0 0 14px;grid-template-columns:repeat(3,1fr)">
-          <div class="stat"><div class="lab">Orders</div><div class="val" id="repCount">–</div><div class="sub">On the selected day</div></div>
+          <div class="stat"><div class="lab">Orders</div><div class="val" id="repCount">–</div><div class="sub">In the selected period</div></div>
           <div class="stat"><div class="lab">Total revenue</div><div class="val" id="repRevenue">–</div><div class="sub">Excludes cancelled orders</div></div>
           <div class="stat"><div class="lab">Avg. order value</div><div class="val" id="repAvg">–</div><div class="sub">Live orders</div></div>
+        </div>
+        <div style="overflow:auto;max-height:320px;margin-bottom:14px" id="reportDailyWrap" hidden>
+          <table><thead><tr><th>Day</th><th style="text-align:right">Orders</th><th style="text-align:right">Revenue</th></tr></thead>
+          <tbody id="reportDailyRows"></tbody></table>
         </div>
         <div style="overflow:auto;max-height:440px" id="reportTableWrap">
           <table><thead><tr><th>Order</th><th>Time</th><th>Customer</th><th>Type</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead>
@@ -1243,6 +1250,11 @@ function periodRange(){
     start=new Date(f+"T12:00:00");end=new Date(t+"T12:00:00");
     if(end<start){var tmp=start;start=end;end=tmp}
     label="Custom - "+fmtShort(start)+" to "+fmtShort(end);
+  }else if(reportPeriod==="last7"||reportPeriod==="last14"||reportPeriod==="last30"){
+    var n=reportPeriod==="last7"?7:(reportPeriod==="last14"?14:30);
+    end=new Date();end.setHours(12,0,0,0);
+    start=new Date(end);start.setDate(end.getDate()-(n-1));
+    label="Last "+n+" days - "+fmtShort(start)+" to "+fmtShort(end);
   }else{
     v=document.getElementById("reportDate").value||isoOf(now);
     start=end=new Date(v+"T12:00:00");label="Daily - "+fmtLong(start);
@@ -1256,11 +1268,16 @@ function renderReport(){
   var ry=document.getElementById("reportYear");if(!ry.value)ry.value=new Date().getFullYear();
   var rf=document.getElementById("reportFrom");if(!rf.value){var f7=new Date();f7.setDate(f7.getDate()-6);rf.value=isoOf(f7)}
   var rt=document.getElementById("reportTo");if(!rt.value)rt.value=isoOf(new Date());
-  var r=periodRange(),list=[],d=new Date(r.start),guard=0;
-  while(d<=r.end&&guard<400){list=list.concat(dayOrders(d));d.setDate(d.getDate()+1);guard++}
+  var r=periodRange(),list=[],daily=[],d=new Date(r.start),guard=0;
+  while(d<=r.end&&guard<400){
+    var dl2=dayOrders(d);
+    var act2=dl2.filter(function(o){return o.status!=="Cancelled"});
+    daily.push({label:fmtLong(d),count:dl2.length,revenue:act2.reduce(function(s,o){return s+o.total},0)});
+    list=list.concat(dl2);d.setDate(d.getDate()+1);guard++;
+  }
   var active=list.filter(function(o){return o.status!=="Cancelled"});
   var rev=active.reduce(function(s,o){return s+o.total},0);
-  currentReport={label:r.label,list:list,revenue:rev,count:list.length};
+  currentReport={label:r.label,list:list,revenue:rev,count:list.length,daily:daily,avg:active.length?rev/active.length:0};
   document.getElementById("reportPeriodLabel").textContent=r.label;
   document.getElementById("repCount").textContent=list.length;
   document.getElementById("repRevenue").textContent=money(rev);
@@ -1270,6 +1287,13 @@ function renderReport(){
   }).join("");
   document.getElementById("reportEmpty").hidden=list.length>0;
   document.getElementById("reportTableWrap").style.display=list.length?"":"none";
+  var showDaily=daily.length>1&&daily.length<=62;
+  document.getElementById("reportDailyWrap").hidden=!showDaily;
+  if(showDaily){
+    document.getElementById("reportDailyRows").innerHTML=daily.map(function(dd){
+      return '<tr><td>'+esc(dd.label)+'</td><td style="text-align:right">'+dd.count+'</td><td style="text-align:right;font-weight:800">'+money(dd.revenue)+'</td></tr>';
+    }).join("");
+  }
 }
 function syncPeriodInputs(){
   document.getElementById("grpDaily").hidden=reportPeriod!=="daily";
@@ -1286,7 +1310,15 @@ document.querySelectorAll("#reportPeriodChips [data-period]").forEach(function(b
   document.getElementById(id).addEventListener("change",renderReport);
 });
 document.getElementById("reportPdfBtn").addEventListener("click",function(){
-  var lines=["Sales Report","Live data","","Period: "+currentReport.label,"Total orders: "+currentReport.count,"Total revenue: "+money(currentReport.revenue)+" (excludes cancelled)","","Order list:","------------------------------------------"];
+  var lines=["Sales Report","Live data","","Period: "+currentReport.label,"Total orders: "+currentReport.count,"Total revenue: "+money(currentReport.revenue)+" (excludes cancelled)","Average order value: "+money(currentReport.avg||0),""];
+  if(currentReport.daily&&currentReport.daily.length>1&&currentReport.daily.length<=62){
+    lines.push("Daily breakdown:","------------------------------------------");
+    currentReport.daily.forEach(function(dd){
+      lines.push(dd.label+"  -  "+dd.count+(dd.count===1?" order":" orders")+"  -  "+money(dd.revenue));
+    });
+    lines.push("");
+  }
+  lines.push("Order list:","------------------------------------------");
   if(!currentReport.list.length)lines.push("No orders in this period.");
   currentReport.list.forEach(function(o){
     lines.push("#"+o.id+"  "+o.dateLabel+" "+o.time+"  "+o.name+" ("+o.phone+")");
