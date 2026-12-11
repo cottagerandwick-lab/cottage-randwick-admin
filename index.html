@@ -1550,8 +1550,6 @@ document.getElementById("dateLine").textContent=now.toLocaleDateString("en-AU",{
 
 renderChips();
 setView("orders"); /* Orders first */
-trySavedSession(); /* saved token/PIN -> skip login, else show the gate */
-
 /* ---------- login : Worker session (token), PIN never stored ----------
    The password field IS the ADMIN_PIN the admin types. On sign-in the
    panel POSTs it to /api/admin/login; the Worker returns a 30-day
@@ -1631,8 +1629,8 @@ async function trySavedSession(){
       if(o&&o.ok){await openApp();return;}
     }catch(e){adminPin=null;if(e&&e.status===401)clearSavedAuth();}
   }
-  hideSplash();
   loginGate.hidden=false; appShell.hidden=true;
+  hideSplash();
 }
 loginForm.addEventListener("submit",async function(e){
   e.preventDefault();
@@ -1684,6 +1682,8 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
   loginUser.focus();
   window.scrollTo(0,0);
 });
+
+trySavedSession(); /* saved token/PIN -> skip login, else show the gate */
 
 /* ---------- Change PIN (inside the panel) ----------
    Old PIN / New PIN / Confirm PIN. The Worker stores the new PIN in
