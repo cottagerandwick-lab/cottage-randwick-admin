@@ -120,6 +120,9 @@ button.card{cursor:pointer}
 .pill.ready{color:var(--teal);background:var(--teal-bg)}
 .pill.done{color:var(--green);background:var(--green-bg)}
 .pill.cancelled{color:var(--red);background:var(--red-bg)}
+.pill.payment-pending{background:#3a2c07;color:#f5c542}
+.pill.payment-failed{background:#3a0d0d;color:#ff6b6b}
+.pill.paid{background:#0d2f1a;color:#3ddc84}
 .pill.fresh{background:var(--grad);color:#fff}.pill.fresh::before{background:#fff}
 .tag{font-size:12px;font-weight:700;color:var(--dim);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
 .repeat-tag{display:inline-flex;align-items:center;gap:5px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle;box-shadow:0 4px 12px rgba(255,61,0,.3)}
@@ -789,6 +792,8 @@ function normalizeStatus(s){
   if(v==="done")return "Done";
   if(v==="cancelled")return "Cancelled";
   if(v==="pending")return "Pending";
+  if(v==="payment pending")return "Payment pending";
+  if(v==="payment failed")return "Payment failed";
   return "New";
 }
 function fmtTime(iso){
@@ -835,6 +840,11 @@ function mapOrder(o){
     type:o.fulfil||"Dine-In",status:normalizeStatus(o.status),
     total:Number(o.total)||0,fee:Number(o.delivery_fee)||0,subtotal:Number(o.subtotal)||0,
     address:o.address||"",addrNote:"",
+    paymentStatus:o.payment_status||"legacy",paymentMethod:o.payment_method||"",
+    squareOrderId:o.square_order_id||"",squarePaymentId:o.square_payment_id||"",
+    squareReceiptUrl:o.square_receipt_url||"",squareReceiptNumber:o.square_receipt_number||"",
+    cardBrand:o.card_brand||"",cardLast4:o.card_last4||"",
+    squarePaidAt:o.square_paid_at||"",source:o.source||"website",
     items:items,history:[],tag:"New",lifetimeOrders:1,lifetimeSpent:Number(o.total)||0,doneEmailed:false
   };
 }
@@ -853,8 +863,9 @@ function buildHistories(){
       return {id:p.id,day:isNaN(d)?"":d.toLocaleDateString("en-AU",{weekday:"long"}),date:isNaN(d)?(p.created||"").slice(0,10):d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}),items:p.items.map(function(it){return it.q+"× "+it.n}).join(" · "),total:p.total};
     });
     o.tag=prev.length?"Returning":"New";
-    o.lifetimeOrders=mine.length;
-    o.lifetimeSpent=mine.reduce(function(s,x){return s+x.total},0);
+    var paidMine=mine.filter(isPaidOrder);
+    o.lifetimeOrders=paidMine.length;
+    o.lifetimeSpent=paidMine.reduce(function(s,x){return s+x.total},0);
   });
 }
 function mapReservation(r){
@@ -875,7 +886,7 @@ function deriveCustomers(){
     var k=(o.phone||o.email||o.id).toLowerCase();
     if(!byKey[k])byKey[k]={name:o.name,phone:o.phone,email:o.email,orders:[],spent:0};
     byKey[k].orders.push(o);
-    byKey[k].spent+=o.total;
+    if(isPaidOrder(o))byKey[k].spent+=o.total;
   });
   liveCustomers=Object.keys(byKey).map(function(k){
     var c=byKey[k];
@@ -890,7 +901,7 @@ function deriveCustomers(){
 }
 function deriveTopItems(){
   var byName={};
-  orders.forEach(function(o){
+  orders.forEach(function(o){ if(!isPaidOrder(o))return;
     o.items.forEach(function(it){
       if(!byName[it.n])byName[it.n]={name:it.n,sold:0,revenue:0,price:it.unit||0};
       byName[it.n].sold+=it.q;
@@ -905,7 +916,7 @@ function deriveDailySales(){
   for(var i=6;i>=0;i--){
     var d=new Date(); d.setDate(d.getDate()-i);
     var iso=d.toISOString().slice(0,10);
-    var v=orders.filter(function(o){return (o.created||"").slice(0,10)===iso;}).reduce(function(s,o){return s+o.total},0);
+    var v=orders.filter(function(o){return (o.created||"").slice(0,10)===iso&&isPaidOrder(o);}).reduce(function(s,o){return s+o.total},0);
     days.push({iso:iso,label:d.toLocaleDateString("en-AU",{weekday:"short"}),v:Math.round(v*100)/100});
   }
   liveDailySales=days;
@@ -1005,6 +1016,13 @@ var state={view:"orders",query:"",orderStatus:"All",resStatus:"All",selected:nul
 var money=function(n){return "$"+n.toFixed(2)};
 var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")};
 var initials=function(n){return n.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()};
+function isPaidOrder(o){return o.paymentStatus==="paid"||o.paymentStatus==="legacy";}
+function paymentPill(o){
+  if(o.paymentStatus==="paid")return '<span class="pill paid">Paid via Square'+(o.cardBrand?' · '+esc(o.cardBrand):'')+(o.cardLast4?' ····'+esc(o.cardLast4):'')+'</span>';
+  if(o.status==="Payment pending")return '<span class="pill payment-pending">Payment pending</span>';
+  if(o.status==="Payment failed"||o.paymentStatus==="unpaid")return '<span class="pill payment-failed">Payment failed</span>';
+  return '';
+}
 function matches(item,statusVal,field){
   if(statusVal!=="All"&&item[field]!==statusVal)return false;
   var q=state.query.trim().toLowerCase(); if(!q)return true;
@@ -1015,13 +1033,13 @@ function matches(item,statusVal,field){
 function renderStats(){
   var todayStr=new Date().toISOString().slice(0,10);
   var todays=orders.filter(function(o){return (o.created||"").slice(0,10)===todayStr});
-  var revToday=todays.reduce(function(s,o){return s+o.total},0);
-  var pending=orders.filter(function(o){return o.status!=="Done"&&o.status!=="Cancelled"}).length;
-  var allRev=orders.reduce(function(s,o){return s+o.total},0);
+  var revToday=todays.filter(isPaidOrder).reduce(function(s,o){return s+o.total},0);
+  var pending=orders.filter(function(o){return o.status!=="Done"&&o.status!=="Cancelled"&&o.status!=="Payment pending"&&o.status!=="Payment failed"}).length;
+  var allRev=orders.filter(isPaidOrder).reduce(function(s,o){return s+o.total},0);
   document.getElementById("stOrders").textContent=todays.length;
   document.getElementById("stRevenue").textContent=money(revToday);
   document.getElementById("stPending").textContent=pending;
-  document.getElementById("stAvg").textContent=orders.length?money(allRev/orders.length):money(0);
+  var paidOrders=orders.filter(isPaidOrder);document.getElementById("stAvg").textContent=paidOrders.length?money(allRev/paidOrders.length):money(0);
   document.getElementById("navOrdersCount").textContent=orders.length;
   var n=reservations.filter(function(r){return r.status==="New"}).length;
   document.getElementById("navResNew").textContent=n?n+" new":"";
@@ -1030,12 +1048,12 @@ function renderStats(){
   var weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-6);
   var weekIso=weekAgo.toISOString().slice(0,10);
   var weekOrders=orders.filter(function(o){return (o.created||"")>=weekIso});
-  var weekRev=weekOrders.reduce(function(s,o){return s+o.total},0);
+  var weekRev=weekOrders.filter(isPaidOrder).reduce(function(s,o){return s+o.total},0);
   document.getElementById("finToday").textContent=money(revToday);
   document.getElementById("finWeek").textContent=money(weekRev);
   document.getElementById("dashToday").textContent=money(revToday);
   document.getElementById("dashWeek").textContent=money(weekRev);
-  var finWeekEl=document.getElementById("finWeekOrders"); if(finWeekEl)finWeekEl.textContent=weekOrders.length;
+  var finWeekEl=document.getElementById("finWeekOrders"); if(finWeekEl)finWeekEl.textContent=weekOrders.filter(isPaidOrder).length;
   var top=liveTopItems[0];
   document.getElementById("finTopRev").textContent=top?money(top.revenue):"—";
   document.getElementById("finTopName").textContent=top?top.name:"No sales yet";
@@ -1081,13 +1099,14 @@ function orderCard(o){
   var action;
   if(o.status==="Done") action=printBtn+'<span class="done-note">Completed</span>';
   else if(o.status==="Cancelled") action=printBtn+'<span class="done-note">Cancelled</span>';
+  else if(o.status==="Payment pending"||o.status==="Payment failed") action=printBtn+'<span class="done-note">Do not prepare — unpaid</span>';
   else action=printBtn+'<button class="btn danger" data-cancel="'+o.id+'">Cancel</button><button class="btn" data-act="'+o.id+'">'+NEXT_LABEL[o.status]+' →</button>';
   var sel=state.selected===o.id;
   return '<article class="card'+(sel?" sel":"")+'" data-sel="'+o.id+'" tabindex="0" role="button" aria-pressed="'+sel+'">'+
    '<div class="card-top"><div class="card-main"><div class="id-row"><span class="oid">#'+o.id+'</span><span class="time">'+o.time+'</span>'+(sel?'<span class="pill fresh">In cart panel</span>':"")+'</div>'+
    '<div class="cust">'+esc(o.name)+'<span class="phone">'+esc(o.phone)+'</span></div><div class="items">'+items+'</div></div>'+
    '<div class="total">'+money(o.total)+'</div></div>'+
-   '<div class="card-foot"><span class="tag">'+o.type+'</span><span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span><span class="grow"></span>'+action+'</div>'+
+   '<div class="card-foot"><span class="tag">'+o.type+'</span><span class="pill '+o.status.toLowerCase().replace(/ /g,"-").replace(/ /g,"-")+'">'+o.status+'</span>'+paymentPill(o)+'<span class="grow"></span>'+action+'</div>'+
    emailedHtml(o)+
    histHtml(o)+'</article>';
 }
@@ -1140,7 +1159,7 @@ function selectOrder(id){
   document.getElementById("rAddrTitle").textContent=o.type==="Delivery"?"Deliver to":o.type==="Pickup"?"Pickup":"Dine-in";
   document.getElementById("rAddr").textContent=o.address;
   document.getElementById("rAddrNote").textContent=o.addrNote;
-  document.getElementById("rStatus").innerHTML='<span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span>';
+  document.getElementById("rStatus").innerHTML='<span class="pill '+o.status.toLowerCase().replace(/ /g,"-").replace(/ /g,"-")+'">'+o.status+'</span>'+paymentPill(o);
   var sub=0;
   document.getElementById("rCart").innerHTML=o.items.map(function(it){
     var p=(it.unit||0)*it.q; sub+=p;
@@ -1150,9 +1169,21 @@ function selectOrder(id){
     '<div class="tot-row"><span>Subtotal</span><span>'+money(sub)+'</span></div>'+
     '<div class="tot-row"><span>'+(o.type==="Delivery"?"Delivery fee":"Delivery fee")+'</span><span>'+(o.fee?money(o.fee):"Free")+'</span></div>'+
     '<div class="tot-row grand"><span>Total</span><span>'+money(o.total)+'</span></div>';
+  var sq='';
+  if(o.paymentStatus==="paid"){
+    sq='<div class="tot-row"><span>Payment</span><span>Paid via Square'+(o.cardBrand?' · '+esc(o.cardBrand):'')+(o.cardLast4?' ····'+esc(o.cardLast4):'')+'</span></div>'
+      +(o.squareOrderId?'<div class="tot-row"><span>Square order</span><span>'+esc(o.squareOrderId)+'</span></div>':'')
+      +(o.squarePaymentId?'<div class="tot-row"><span>Square payment</span><span>'+esc(o.squarePaymentId)+'</span></div>':'')
+      +(o.squareReceiptNumber?'<div class="tot-row"><span>Receipt no.</span><span>'+esc(o.squareReceiptNumber)+'</span></div>':'')
+      +(o.squareReceiptUrl?'<div class="tot-row"><span>Receipt</span><span><a href="'+esc(o.squareReceiptUrl)+'" target="_blank" rel="noopener">View Square receipt</a></span></div>':'');
+  } else if(o.status==="Payment pending"||o.status==="Payment failed"){
+    sq='<div class="tot-row"><span>Payment</span><span>NOT PAID — do not prepare</span></div>';
+  }
+  document.getElementById("rTotals").innerHTML += sq;
   var act=document.getElementById("rAction"),cx=document.getElementById("rCancel");
   if(o.status==="Done"){act.textContent="Order completed";act.disabled=true;act.style.opacity=.55;cx.hidden=true}
   else if(o.status==="Cancelled"){act.textContent="Order cancelled";act.disabled=true;act.style.opacity=.55;cx.hidden=true}
+  else if(o.status==="Payment pending"||o.status==="Payment failed"){act.textContent="Unpaid — cannot advance";act.disabled=true;act.style.opacity=.55;cx.hidden=true}
   else{act.disabled=false;act.style.opacity=1;act.textContent=NEXT_LABEL[o.status]+" →";cx.hidden=false}
   document.getElementById("rEmailed").innerHTML=emailedHtml(o);
   document.getElementById("rHistCount").textContent=o.history.length?o.history.length+" earlier orders":"None yet";
@@ -1179,6 +1210,7 @@ function openPrint(id){
   var mine=[o]; /* slip shows only this order — previous orders never show */
   var todayStr=new Date().toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   var grand=0,hasCancelled=false;
+  var unpaid=(o.status==="Payment pending"||o.status==="Payment failed"||o.paymentStatus==="unpaid");
   var sections=mine.map(function(ord){
     var sub=0;
     var rows=ord.items.map(function(it){
@@ -1197,6 +1229,7 @@ function openPrint(id){
   var latest=mine[mine.length-1]||o;
   document.getElementById("printSheet").innerHTML=
    '<div class="r-head"><div class="r-mark">Cottage Randwick</div><p>136 Avoca Street, Randwick NSW 2031 · +61 2 9371 9312</p><p>Order Slip</p></div>'+
+   (unpaid?'<div style="color:#b00020;font-weight:800;font-size:15px;margin:6px 0">PAYMENT FAILED — DO NOT PREPARE</div>':(o.paymentStatus==="paid"?'<div style="color:#0d7a3e;font-weight:700;font-size:13px;margin:6px 0">Paid via Square'+(o.cardBrand?' · '+esc(o.cardBrand):'')+(o.cardLast4?' ····'+esc(o.cardLast4):'')+(o.squareReceiptNumber?' · Receipt '+esc(o.squareReceiptNumber):'')+'</div>':''))+
    '<div class="r-meta"><span>'+todayStr+'</span><span>'+mine.length+(mine.length===1?" order":" orders")+'</span></div>'+
    '<div class="r-sec"><h4>Customer</h4><div><b>'+esc(o.name)+'</b> · '+esc(o.phone)+'</div>'+(o.email?'<div style="color:#555;font-size:13px">'+esc(o.email)+'</div>':"")+'<div style="color:#555;font-size:13px">'+esc(latest.address)+'</div>'+(latest.addrNote?'<div style="color:#777;font-size:12.5px">'+esc(latest.addrNote)+'</div>':"")+'</div>'+
    sections+
@@ -1311,19 +1344,19 @@ function renderReport(){
   var r=periodRange(),list=[],daily=[],d=new Date(r.start),guard=0;
   while(d<=r.end&&guard<400){
     var dl2=dayOrders(d);
-    var act2=dl2.filter(function(o){return o.status!=="Cancelled"});
-    daily.push({label:fmtLong(d),count:dl2.length,revenue:act2.reduce(function(s,o){return s+o.total},0)});
+    var act2=dl2.filter(function(o){return o.status!=="Cancelled"&&isPaidOrder(o)});
+    daily.push({label:fmtLong(d),count:act2.length,revenue:act2.reduce(function(s,o){return s+o.total},0)});
     list=list.concat(dl2);d.setDate(d.getDate()+1);guard++;
   }
-  var active=list.filter(function(o){return o.status!=="Cancelled"});
+  var active=list.filter(function(o){return o.status!=="Cancelled"&&isPaidOrder(o)});
   var rev=active.reduce(function(s,o){return s+o.total},0);
-  currentReport={label:r.label,list:list,revenue:rev,count:list.length,daily:daily,avg:active.length?rev/active.length:0};
+  currentReport={label:r.label,list:list,revenue:rev,count:active.length,daily:daily,avg:active.length?rev/active.length:0};
   document.getElementById("reportPeriodLabel").textContent=r.label;
-  document.getElementById("repCount").textContent=list.length;
+  document.getElementById("repCount").textContent=active.length;
   document.getElementById("repRevenue").textContent=money(rev);
   document.getElementById("repAvg").textContent=active.length?money(rev/active.length):money(0);
   document.getElementById("reportRows").innerHTML=list.map(function(o){
-    return '<tr><td><b>#'+o.id+'</b></td><td>'+o.dateLabel+' · '+o.time+'</td><td>'+esc(o.name)+'<br><span style="color:var(--faint);font-size:12px">'+esc(o.phone)+'</span></td><td>'+o.type+'</td><td><span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span></td><td style="text-align:right;font-weight:800">'+money(o.total)+'</td></tr>';
+    return '<tr><td><b>#'+o.id+'</b></td><td>'+o.dateLabel+' · '+o.time+'</td><td>'+esc(o.name)+'<br><span style="color:var(--faint);font-size:12px">'+esc(o.phone)+'</span></td><td>'+o.type+'</td><td><span class="pill '+o.status.toLowerCase().replace(/ /g,"-")+'">'+o.status+'</span></td><td style="text-align:right;font-weight:800">'+money(o.total)+'</td></tr>';
   }).join("");
   document.getElementById("reportEmpty").hidden=list.length>0;
   document.getElementById("reportTableWrap").style.display=list.length?"":"none";
@@ -1350,7 +1383,7 @@ document.querySelectorAll("#reportPeriodChips [data-period]").forEach(function(b
   document.getElementById(id).addEventListener("change",renderReport);
 });
 document.getElementById("reportPdfBtn").addEventListener("click",function(){
-  var lines=["Sales Report","Live data","","Period: "+currentReport.label,"Total orders: "+currentReport.count,"Total revenue: "+money(currentReport.revenue)+" (excludes cancelled)","Average order value: "+money(currentReport.avg||0),""];
+  var lines=["Sales Report","Live data","","Period: "+currentReport.label,"Total orders: "+currentReport.count,"Total revenue: "+money(currentReport.revenue)+" (excludes cancelled and unpaid)","Average order value: "+money(currentReport.avg||0),""];
   if(currentReport.daily&&currentReport.daily.length>1&&currentReport.daily.length<=62){
     lines.push("Daily breakdown:","------------------------------------------");
     currentReport.daily.forEach(function(dd){
@@ -1397,7 +1430,7 @@ function renderRes(){
   var list=reservations.filter(function(r){return matches(r,state.resStatus,"status")});
   list=list.slice().sort(function(a,b){return ((b.rawDate||"")+" "+time24(b.time))<((a.rawDate||"")+" "+time24(a.time))?-1:1;});
   document.getElementById("resList").innerHTML=list.map(function(r){
-    var pill=r.status==="New"?'<span class="pill fresh">New</span>':'<span class="pill '+r.status.toLowerCase()+'">'+r.status+'</span>';
+    var pill=r.status==="New"?'<span class="pill fresh">New</span>':'<span class="pill '+r.status.toLowerCase().replace(/ /g,"-")+'">'+r.status+'</span>';
     return '<button class="card" data-res="'+r.id+'"><span class="card-top"><span class="card-main"><span class="id-row"><span class="oid">#'+r.id+'</span><span class="time">'+r.date+' · '+r.time+'</span></span><span class="cust" style="display:block">'+esc(r.name)+'<span class="phone">'+esc(r.phone)+'</span></span><span class="items"><span class="q">'+r.guests+' guests</span> · '+r.table+'</span></span>'+pill+'</span></button>';
   }).join("");
   document.getElementById("resEmpty").hidden=list.length>0;
@@ -1407,7 +1440,7 @@ function openResDetail(id){
   var r=reservations.find(function(x){return x.id===id}); if(!r)return; openRes=id;
   document.getElementById("mName").textContent=r.name;
   document.getElementById("mSub").textContent="Reservation #"+r.id;
-  var st=document.getElementById("mStatus"); st.className="pill "+(r.status==="New"?"fresh":r.status.toLowerCase()); st.textContent=r.status;
+  var st=document.getElementById("mStatus"); st.className="pill "+(r.status==="New"?"fresh":r.status.toLowerCase().replace(/ /g,"-")); st.textContent=r.status;
   document.getElementById("mDate").textContent=r.date; document.getElementById("mTime").textContent=r.time;
   document.getElementById("mGuests").textContent=r.guests+" people"; document.getElementById("mTable").textContent=r.table;
   document.getElementById("mPhone").textContent=r.phone; document.getElementById("mEmail").textContent=r.email;
@@ -1520,7 +1553,7 @@ document.getElementById("replyForm").addEventListener("submit",async function(e)
 /* ---------- finance : live only ---------- */
 function renderFinance(){
   document.getElementById("finRows").innerHTML=orders.slice(0,20).map(function(o){
-    return '<tr><td><b>#'+o.id+'</b></td><td>'+esc(o.name)+'</td><td>'+o.type+'</td><td><span class="pill '+o.status.toLowerCase()+'">'+o.status+'</span></td><td style="text-align:right;font-weight:800">'+money(o.total)+'</td></tr>';
+    return '<tr><td><b>#'+o.id+'</b></td><td>'+esc(o.name)+'</td><td>'+o.type+'</td><td><span class="pill '+o.status.toLowerCase().replace(/ /g,"-")+'">'+o.status+'</span></td><td style="text-align:right;font-weight:800">'+money(o.total)+'</td></tr>';
   }).join("")||'<tr><td colspan="5" style="color:var(--faint)">No orders yet.</td></tr>';
   var max=Math.max.apply(null,liveTopItems.map(function(t){return t.sold}).concat([1]));
   document.getElementById("finTopItems").innerHTML=liveTopItems.length?liveTopItems.map(function(t,i){
